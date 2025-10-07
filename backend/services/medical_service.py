@@ -1,0 +1,21 @@
+import logging
+
+logger = logging.getLogger(__name__)
+
+# Danh sách các từ khóa y tế để phát hiện ý định (phiên bản đầu tiên)
+MEDICAL_KEYWORDS = [
+    "bệnh", "triệu chứng", "thuốc", "điều trị", "chẩn đoán", "phòng ngừa",
+    "bác sĩ", "dược sĩ", "y tá", "sức khỏe", "dị ứng", "tiêm", "vaccine",
+    "kháng sinh", "vitamin", "thực phẩm chức năng", "sốt", "đau", "cảm cúm",
+    "viêm", "nhiễm", "huyết áp", "tiểu đường", "ung thư", "tim mạch", "dạ dày",
+    "thai kỳ", "sinh nở", "phẫu thuật", "xét nghiệm", "chóng mặt", "mệt mỏi",
+    "khó thở", "ho", "mụn", "dinh dưỡng", "thể dục", "phục hồi",
+    "khám bệnh", "bệnh viện", "nhà thuốc", "biến chứng", "y học", "toa thuốc",
+    "liều lượng", "tác dụng phụ", "lưu ý", "chế độ ăn", "đường huyết", "loãng xương"
+]
+
+class MedicalService:
+    """
+    Service xử lý các tác vụ liên quan đến y tế.
+    """
+    pass
