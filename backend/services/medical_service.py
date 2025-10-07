@@ -18,4 +18,11 @@ class MedicalService:
     """
     Service xử lý các tác vụ liên quan đến y tế.
     """
-    pass
+    
+    @classmethod
+    async def detect_medical_intent(cls, query: str) -> bool:
+        """
+        Kiểm tra nhanh xem câu hỏi có liên quan đến y tế không dựa trên từ khóa.
+        """
+        query_lower = query.lower()
+        return any(keyword in query_lower for keyword in MEDICAL_KEYWORDS)
