@@ -13,6 +13,7 @@ MEDICAL_KEYWORDS = [
     "bác sĩ", "dược sĩ", "y tá", "sức khỏe", "dị ứng", "tiêm", "vaccine",
     "kháng sinh", "vitamin", "thực phẩm chức năng", "sốt", "đau", "cảm cúm",
     "viêm", "nhiễm", "huyết áp", "tiểu đường", "ung thư", "tim mạch", "dạ dày",
+    "paracetamol", "panadol", "aspirin", "ibubrofen", "astrazeneca", "pfizer", "verocell",
     "thai kỳ", "sinh nở", "phẫu thuật", "xét nghiệm", "chóng mặt", "mệt mỏi",
     "khó thở", "ho", "mụn", "dinh dưỡng", "thể dục", "phục hồi",
     "khám bệnh", "bệnh viện", "nhà thuốc", "biến chứng", "y học", "toa thuốc",
