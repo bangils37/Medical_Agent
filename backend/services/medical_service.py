@@ -28,7 +28,16 @@ class MedicalService:
     @classmethod
     async def detect_medical_intent(cls, query: str) -> bool:
         """
-        Kiểm tra nhanh xem câu hỏi có liên quan đến y tế không dựa trên từ khóa.
+        Kiểm tra nhanh xem câu hỏi có liên quan đến y tế không.
+        Tối ưu hóa: Loại bỏ khoảng trắng thừa và kiểm tra từ khóa chính xác hơn.
         """
-        query_lower = query.lower()
-        return any(keyword in query_lower for keyword in MEDICAL_KEYWORDS)
+        query_clean = query.lower().strip()
+        if not query_clean:
+            return False
+            
+        # Kiểm tra sự tồn tại của từ khóa trong query
+        for keyword in MEDICAL_KEYWORDS:
+            if keyword in query_clean:
+                logger.info(f"Medical intent detected by keyword: {keyword}")
+                return True
+        return False
