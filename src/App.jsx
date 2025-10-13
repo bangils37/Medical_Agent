@@ -2,7 +2,7 @@ import React from 'react'
 
 function App() {
   return (
-    <div className="flex h-screen bg-slate-50 font-sans">
+    <div className="flex h-screen bg-slate-50 font-sans circuit-bg">
       {/* Sidebar */}
       <nav className="w-80 bg-[#0F172A] text-white flex flex-col p-6">
         <h1 className="text-xl font-bold mb-8">MeAg</h1>
