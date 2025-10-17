@@ -26,3 +26,12 @@ class BaseApiService:
         else:
             logger.error(f"API {self.name} error: {response.status_code}")
             return None
+
+    async def _request(self, method: str, path: str, **kwargs):
+        """
+        Phương thức gọi API async (placeholder).
+        Sẽ tích hợp httpx ở commit sau.
+        """
+        logger.info(f"Making {method} request to {self.base_url}{path}")
+        # TODO: Implement async request logic with httpx
+        return None
