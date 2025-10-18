@@ -10,6 +10,20 @@ The design identity is centered around high-reliability and precision.
 - **Typography**: Be Vietnam Pro (Clean, professional, high readability).
 - **Visual Style**: Glassmorphism with circuit-inspired backgrounds.
 
+## Installation
+1. Clone the repository.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Run the development server:
+   ```bash
+   npm run dev
+   ```
+
+> [!NOTE]
+> This project uses Vite 6. If you encounter issues with Node.js versions, ensure you are using Node 18+.
+
 ## Features
 - Real-time medical chat interface.
 - Industrial UI components.
