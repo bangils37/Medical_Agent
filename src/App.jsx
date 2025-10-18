@@ -17,9 +17,14 @@ function App() {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col">
-        <header className="h-16 border-b bg-white flex items-center px-8 justify-between">
-          <h2 className="font-bold">AI Analysis Center</h2>
-          <div className="w-8 h-8 bg-slate-200 rounded-full"></div>
+        <header className="h-16 border-b bg-white/60 backdrop-blur-xl flex items-center px-8 justify-between z-20">
+          <div className="flex items-center gap-4">
+            <div className="w-8 h-8 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold shadow-lg">
+              M
+            </div>
+            <h2 className="font-bold text-slate-800">AI Analysis Center</h2>
+          </div>
+          <div className="w-8 h-8 bg-slate-100 rounded-full border border-slate-200"></div>
         </header>
 
         <div className="flex-1 p-8 overflow-y-auto">
