@@ -1,10 +1,20 @@
-import React from 'react'
+import React, { useState } from 'react'
 
 function App() {
+  const [isSidebarOpen, setSidebarOpen] = useState(true)
+
   return (
     <div className="flex h-screen bg-slate-50 font-sans circuit-bg">
+      {/* Sidebar Overlay */}
+      {!isSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-30 lg:hidden"
+          onClick={() => setSidebarOpen(true)}
+        ></div>
+      )}
+
       {/* Sidebar */}
-      <nav className="w-80 dark-sidebar flex flex-col p-6">
+      <nav className={`fixed inset-y-0 left-0 z-40 w-80 dark-sidebar flex flex-col p-6 transition-transform duration-300 lg:relative lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <h1 className="text-xl font-bold mb-8">MeAg</h1>
         <div className="flex-1 space-y-4">
           <div className="p-3 bg-white/10 rounded-lg">New Chat</div>
@@ -16,13 +26,23 @@ function App() {
       </nav>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col">
-        <header className="h-16 border-b bg-white/60 backdrop-blur-xl flex items-center px-8 justify-between z-20">
+      <main className="flex-1 flex flex-col min-w-0">
+        <header className="h-16 border-b bg-white/60 backdrop-blur-xl flex items-center px-4 lg:px-8 justify-between z-20">
           <div className="flex items-center gap-4">
-            <div className="w-8 h-8 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold shadow-lg">
-              M
+            <button 
+              onClick={() => setSidebarOpen(!isSidebarOpen)}
+              className="p-2 hover:bg-slate-100 rounded-xl lg:hidden"
+            >
+              <div className="w-5 h-0.5 bg-slate-600 mb-1"></div>
+              <div className="w-5 h-0.5 bg-slate-600 mb-1"></div>
+              <div className="w-5 h-0.5 bg-slate-600"></div>
+            </button>
+            <div className="flex items-center gap-4">
+              <div className="w-8 h-8 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold shadow-lg">
+                M
+              </div>
+              <h2 className="font-bold text-slate-800">AI Analysis Center</h2>
             </div>
-            <h2 className="font-bold text-slate-800">AI Analysis Center</h2>
           </div>
           <div className="w-8 h-8 bg-slate-100 rounded-full border border-slate-200"></div>
         </header>
