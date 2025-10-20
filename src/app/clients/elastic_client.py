@@ -27,3 +27,14 @@ class ElasticClient:
     @property
     def client(self) -> AsyncElasticsearch:
         return self._client
+
+    async def ping(self) -> bool:
+        try:
+            return await self._client.ping()
+        except Exception as e:
+            logger.error(f"Ping to ES failed: {e}")
+            return False
+
+    async def close(self) -> None:
+        await self._client.close()
+        logger.info("ES client closed")
