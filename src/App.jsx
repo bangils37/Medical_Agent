@@ -4,7 +4,7 @@ function App() {
   return (
     <div className="flex h-screen bg-slate-50 font-sans circuit-bg">
       {/* Sidebar */}
-      <nav className="w-80 bg-[#0F172A] text-white flex flex-col p-6">
+      <nav className="w-80 dark-sidebar flex flex-col p-6">
         <h1 className="text-xl font-bold mb-8">MeAg</h1>
         <div className="flex-1 space-y-4">
           <div className="p-3 bg-white/10 rounded-lg">New Chat</div>
