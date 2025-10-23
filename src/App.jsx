@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
+import { Menu, X, Plus, MessageSquare, History, User, LogOut } from 'lucide-react'
 
 function App() {
   const [isSidebarOpen, setSidebarOpen] = useState(true)
 
   return (
-    <div className="flex h-screen bg-slate-50 font-sans circuit-bg">
+    <div className="flex h-screen bg-slate-50 font-sans circuit-bg overflow-hidden">
       {/* Sidebar Overlay */}
       {!isSidebarOpen && (
         <div 
@@ -15,13 +16,40 @@ function App() {
 
       {/* Sidebar */}
       <nav className={`fixed inset-y-0 left-0 z-40 w-80 dark-sidebar flex flex-col p-6 transition-transform duration-300 lg:relative lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <h1 className="text-xl font-bold mb-8">MeAg</h1>
-        <div className="flex-1 space-y-4">
-          <div className="p-3 bg-white/10 rounded-lg">New Chat</div>
-          <div className="p-3 hover:bg-white/5 rounded-lg cursor-pointer">History</div>
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-xl font-bold text-white">MeAg</h1>
+          <button className="lg:hidden text-slate-400 hover:text-white" onClick={() => setSidebarOpen(false)}>
+            <X size={20} />
+          </button>
         </div>
-        <div className="mt-auto p-4 border-t border-white/10">
-          User Profile
+        
+        <div className="flex-1 space-y-4">
+          <button className="w-full flex items-center gap-3 p-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-900/20 hover:scale-[1.02] transition-all">
+            <Plus size={20} />
+            New Chat
+          </button>
+          
+          <div className="pt-4">
+            <div className="flex items-center justify-between px-2 mb-2">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">History</span>
+              <History size={12} className="text-slate-500" />
+            </div>
+            <div className="flex items-center gap-3 p-3 bg-white/5 text-blue-400 rounded-xl cursor-pointer border border-blue-400/10">
+              <MessageSquare size={18} />
+              <span className="text-sm font-medium truncate">Lung X-Ray Analysis</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-auto pt-6 border-t border-white/10 flex items-center gap-3">
+          <div className="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center">
+            <User size={20} className="text-slate-400" />
+          </div>
+          <div className="flex-1">
+            <p className="text-xs font-bold text-white">Dr. Bang Nguyen</p>
+            <p className="text-[10px] text-slate-500">Medical Professional</p>
+          </div>
+          <LogOut size={16} className="text-slate-600 hover:text-red-400 cursor-pointer transition-colors" />
         </div>
       </nav>
 
@@ -29,14 +57,14 @@ function App() {
       <main className="flex-1 flex flex-col min-w-0">
         <header className="h-16 border-b bg-white/60 backdrop-blur-xl flex items-center px-4 lg:px-8 justify-between z-20">
           <div className="flex items-center gap-4">
-            <button 
-              onClick={() => setSidebarOpen(!isSidebarOpen)}
-              className="p-2 hover:bg-slate-100 rounded-xl lg:hidden"
-            >
-              <div className="w-5 h-0.5 bg-slate-600 mb-1"></div>
-              <div className="w-5 h-0.5 bg-slate-600 mb-1"></div>
-              <div className="w-5 h-0.5 bg-slate-600"></div>
-            </button>
+            {!isSidebarOpen && (
+              <button 
+                onClick={() => setSidebarOpen(true)}
+                className="p-2 hover:bg-slate-100 rounded-xl"
+              >
+                <Menu size={20} className="text-slate-600" />
+              </button>
+            )}
             <div className="flex items-center gap-4">
               <div className="w-8 h-8 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold shadow-lg">
                 M
