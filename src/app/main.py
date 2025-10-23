@@ -1,4 +1,10 @@
+import asyncio
+import sys
 from fastapi import FastAPI
+
+# Fix for Windows event loop issue with AsyncElasticsearch
+if sys.platform == 'win32':
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 app = FastAPI(title="Medical Retrieval Service", version="0.1.0")
 
