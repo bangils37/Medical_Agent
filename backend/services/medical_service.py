@@ -3,15 +3,12 @@ import logging
 logger = logging.getLogger(__name__)
 
 # Danh sách các từ khóa y tế để phát hiện ý định (phiên bản đầu tiên)
-# Phân loại sơ bộ:
-# - Bệnh lý & Triệu chứng: bệnh, triệu chứng, sốt, đau, ho...
-# - Thuốc & Điều trị: thuốc, điều trị, chẩn đoán, kháng sinh, toa thuốc...
-# - Đối tượng & Chuyên gia: bác sĩ, dược sĩ, y tá...
-# - Sức khỏe & Lối sống: sức khỏe, dị ứng, dinh dưỡng, thể dục...
+# BUG: "đau", "mệt" đang bị bắt quá nhiều trong ngữ cảnh đời thường. 
+# Tạm thời xóa bớt một số từ quá ngắn hoặc quá phổ biến.
 MEDICAL_KEYWORDS = [
-    "bệnh", "triệu chứng", "thuốc", "điều trị", "chẩn đoán", "phòng ngừa",
-    "bác sĩ", "dược sĩ", "y tá", "sức khỏe", "dị ứng", "tiêm", "vaccine",
-    "kháng sinh", "vitamin", "thực phẩm chức năng", "sốt", "đau", "cảm cúm",
+    "bệnh lý", "triệu chứng y tế", "điều trị bệnh", "chẩn đoán", "phòng ngừa",
+    "bác sĩ", "dược sĩ", "y tá", "sức khỏe", "dị ứng", "tiêm chủng", "vaccine",
+    "kháng sinh", "vitamin", "thực phẩm chức năng", "sốt cao", "đau nhức", "cảm cúm",
     "viêm", "nhiễm", "huyết áp", "tiểu đường", "ung thư", "tim mạch", "dạ dày",
     "paracetamol", "panadol", "aspirin", "ibubrofen", "astrazeneca", "pfizer", "verocell",
     "thai kỳ", "sinh nở", "phẫu thuật", "xét nghiệm", "chóng mặt", "mệt mỏi",
