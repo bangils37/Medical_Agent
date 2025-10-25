@@ -25,16 +25,29 @@ class MedicalService:
     @classmethod
     async def detect_medical_intent(cls, query: str) -> bool:
         """
-        Kiểm tra nhanh xem câu hỏi có liên quan đến y tế không.
-        Tối ưu hóa: Loại bỏ khoảng trắng thừa và kiểm tra từ khóa chính xác hơn.
+        Kiểm tra ý định y tế.
+        Nâng cấp: Thêm bước kiểm tra ngữ cảnh (Context Check) để tránh bắt nhầm.
         """
         query_clean = query.lower().strip()
         if not query_clean:
             return False
             
-        # Kiểm tra sự tồn tại của từ khóa trong query
+        # Bước 1: Kiểm tra từ khóa (Keyword Matching)
+        keyword_found = None
         for keyword in MEDICAL_KEYWORDS:
             if keyword in query_clean:
-                logger.info(f"Medical intent detected by keyword: {keyword}")
-                return True
-        return False
+                keyword_found = keyword
+                break
+        
+        if not keyword_found:
+            return False
+            
+        # Bước 2: Kiểm tra ngữ cảnh (Context Check) - Tránh các câu cảm thán hoặc phi y tế
+        # TODO: Sau này sẽ dùng LLM để phân loại chính xác hơn.
+        # Hiện tại loại bỏ các câu quá ngắn hoặc mang tính cảm thán.
+        if len(query_clean.split()) < 3:
+            logger.info(f"Context check failed: query too short despite keyword '{keyword_found}'")
+            return False
+            
+        logger.info(f"Medical intent detected! Keyword: {keyword_found}")
+        return True
