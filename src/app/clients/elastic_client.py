@@ -38,3 +38,10 @@ class ElasticClient:
     async def close(self) -> None:
         await self._client.close()
         logger.info("ES client closed")
+
+    async def create_index(self, index_name: str, mapping: dict) -> None:
+        if not await self._client.indices.exists(index=index_name):
+            await self._client.indices.create(index=index_name, body=mapping)
+            logger.info(f"Index {index_name} created")
+        else:
+            logger.info(f"Index {index_name} already exists")
