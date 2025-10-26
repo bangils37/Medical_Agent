@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope } from 'lucide-react'
+import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope, Search } from 'lucide-react'
 
 function App() {
   const [isSidebarOpen, setSidebarOpen] = useState(true)
@@ -33,6 +33,17 @@ function App() {
             <Plus size={20} />
             New Chat
           </button>
+
+          <div className="relative group">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-blue-400 transition-colors">
+              <Search size={14} />
+            </div>
+            <input 
+              type="text" 
+              placeholder="Search chats..." 
+              className="w-full bg-white/5 border border-white/10 rounded-xl py-2 pl-9 pr-3 text-xs text-white placeholder:text-slate-600 outline-none focus:border-blue-400/30 transition-all"
+            />
+          </div>
           
           <div className="pt-4">
             <div className="flex items-center justify-between px-2 mb-2">
