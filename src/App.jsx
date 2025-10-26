@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Menu, X, Plus, MessageSquare, History, User, LogOut } from 'lucide-react'
+import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope } from 'lucide-react'
 
 function App() {
   const [isSidebarOpen, setSidebarOpen] = useState(true)
@@ -17,7 +17,12 @@ function App() {
       {/* Sidebar */}
       <nav className={`fixed inset-y-0 left-0 z-40 w-80 dark-sidebar flex flex-col p-6 transition-transform duration-300 lg:relative lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-xl font-bold text-white">MeAg</h1>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-lg">
+              <Dna size={22} className="animate-pulse" />
+            </div>
+            <h1 className="text-xl font-bold text-white tracking-tight">MeAg</h1>
+          </div>
           <button className="lg:hidden text-slate-400 hover:text-white" onClick={() => setSidebarOpen(false)}>
             <X size={20} />
           </button>
@@ -31,12 +36,12 @@ function App() {
           
           <div className="pt-4">
             <div className="flex items-center justify-between px-2 mb-2">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">History</span>
-              <History size={12} className="text-slate-500" />
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Tools</span>
+              <Stethoscope size={12} className="text-slate-500" />
             </div>
-            <div className="flex items-center gap-3 p-3 bg-white/5 text-blue-400 rounded-xl cursor-pointer border border-blue-400/10">
-              <MessageSquare size={18} />
-              <span className="text-sm font-medium truncate">Lung X-Ray Analysis</span>
+            <div className="flex items-center gap-3 p-3 bg-white/5 text-slate-400 rounded-xl cursor-pointer hover:bg-white/10 hover:text-white transition-all">
+              <Stethoscope size={18} />
+              <span className="text-sm font-medium">Diagnostic Helper</span>
             </div>
           </div>
         </div>
