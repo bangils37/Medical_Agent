@@ -11,5 +11,5 @@ venv/
 .venv/
 env/
 
-# Initial project structure
-# (We will add more as we go)
+reference/
+docs/
