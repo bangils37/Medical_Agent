@@ -9,13 +9,13 @@ function App() {
       {/* Sidebar Overlay */}
       {!isSidebarOpen && (
         <div 
-          className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-30 lg:hidden"
+          className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-[90] lg:hidden"
           onClick={() => setSidebarOpen(true)}
         ></div>
       )}
 
       {/* Sidebar */}
-      <nav className={`fixed inset-y-0 left-0 z-40 w-80 dark-sidebar flex flex-col p-6 transition-transform duration-300 lg:relative lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <nav className={`fixed inset-y-0 left-0 z-[100] w-80 dark-sidebar flex flex-col p-6 transition-transform duration-300 lg:relative lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-lg">
