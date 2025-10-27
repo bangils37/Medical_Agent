@@ -57,15 +57,17 @@ function App() {
           </div>
         </div>
 
-        <div className="mt-auto pt-6 border-t border-white/10 flex items-center gap-3">
-          <div className="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center">
-            <User size={20} className="text-slate-400" />
+        <div className="mt-auto pt-6 border-t border-white/5">
+          <div className="flex items-center gap-3 p-3 rounded-2xl hover:bg-white/5 transition-all group cursor-pointer border border-transparent hover:border-white/10">
+            <div className="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner">
+              <User size={20} className="text-slate-400" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-black text-white truncate">Bang Nguyen</p>
+              <p className="text-[10px] font-bold text-blue-400 uppercase tracking-wider truncate">Pro Admin</p>
+            </div>
+            <LogOut size={16} className="text-slate-600 group-hover:text-red-400 transition-colors" />
           </div>
-          <div className="flex-1">
-            <p className="text-xs font-bold text-white">Dr. Bang Nguyen</p>
-            <p className="text-[10px] text-slate-500">Medical Professional</p>
-          </div>
-          <LogOut size={16} className="text-slate-600 hover:text-red-400 cursor-pointer transition-colors" />
         </div>
       </nav>
 
