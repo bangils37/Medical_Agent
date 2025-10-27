@@ -24,6 +24,13 @@ The design identity is centered around high-reliability and precision.
 > [!NOTE]
 > This project uses Vite 6. If you encounter issues with Node.js versions, ensure you are using Node 18+.
 
+## Search & Error Handling
+- **Search Logic**: Queries are optimized by appending relevant medical keywords automatically.
+- **Error Handling**: 
+  - Implementation of exponential backoff for handling rate limits (429 errors) from upstream APIs.
+  - Context window management to prevent token overflow.
+  - Reliable link filtering (top 5 results).
+
 ## Features
 - Real-time medical chat interface.
 - Industrial UI components.
