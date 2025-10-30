@@ -101,7 +101,7 @@ function App() {
           <div className="max-w-3xl mx-auto space-y-6">
             {messages.map((msg, index) => (
               <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[80%] p-4 rounded-2xl shadow-sm ${msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-white border border-slate-100 text-slate-800'}`}>
+                <div className={`max-w-[80%] p-4 rounded-2xl shadow-sm ${msg.role === 'user' ? 'bg-industrial-blue text-white' : 'bg-white border border-slate-100 text-slate-800'}`}>
                   <p className="text-sm font-medium">{msg.content}</p>
                   <p className="text-[10px] opacity-50 mt-2 text-right">{msg.time}</p>
                 </div>
