@@ -3,6 +3,10 @@ import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope, 
 
 function App() {
   const [isSidebarOpen, setSidebarOpen] = useState(true)
+  const [messages, setMessages] = useState([
+    { role: 'user', content: 'Tôi bị đau đầu vùng trán, có sao không bác sĩ?', time: '10:30' },
+    { role: 'assistant', content: 'Chào bạn, đau đầu vùng trán có thể do nhiều nguyên nhân như căng thẳng, viêm xoang hoặc vấn đề về thị giác. Bạn có kèm theo triệu chứng nào khác không?', time: '10:31' }
+  ])
 
   return (
     <div className="flex h-screen bg-slate-50 font-sans circuit-bg overflow-hidden">
@@ -93,19 +97,23 @@ function App() {
           <div className="w-8 h-8 bg-slate-100 rounded-full border border-slate-200"></div>
         </header>
 
-        <div className="flex-1 p-8 overflow-y-auto">
+        <div className="flex-1 p-4 lg:p-8 overflow-y-auto">
           <div className="max-w-3xl mx-auto space-y-6">
-            <div className="text-center py-12">
-              <h3 className="text-3xl font-bold text-slate-800">Welcome, Doctor</h3>
-              <p className="text-slate-500">System is ready for analysis.</p>
-            </div>
+            {messages.map((msg, index) => (
+              <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[80%] p-4 rounded-2xl shadow-sm ${msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-white border border-slate-100 text-slate-800'}`}>
+                  <p className="text-sm font-medium">{msg.content}</p>
+                  <p className="text-[10px] opacity-50 mt-2 text-right">{msg.time}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="p-8 border-t bg-white">
+        <div className="p-4 lg:p-8 border-t bg-white">
           <div className="max-w-3xl mx-auto flex gap-4">
-            <input type="text" placeholder="Enter symptoms..." className="flex-1 border p-3 rounded-xl outline-none" />
-            <button className="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold">Send</button>
+            <input type="text" placeholder="Nhập triệu chứng..." className="flex-1 border p-3 rounded-xl outline-none focus:border-blue-600 transition-all" />
+            <button className="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg shadow-blue-900/20">Gửi</button>
           </div>
         </div>
       </main>
