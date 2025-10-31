@@ -1,11 +1,22 @@
 import React, { useState } from 'react'
-import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope, Search } from 'lucide-react'
+import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope, Search, ShieldCheck } from 'lucide-react'
 
 function App() {
   const [isSidebarOpen, setSidebarOpen] = useState(true)
   const [messages, setMessages] = useState([
     { role: 'user', content: 'Tôi bị đau đầu vùng trán, có sao không bác sĩ?', time: '10:30' },
-    { role: 'assistant', content: 'Chào bạn, đau đầu vùng trán có thể do nhiều nguyên nhân như căng thẳng, viêm xoang hoặc vấn đề về thị giác. Bạn có kèm theo triệu chứng nào khác không?', time: '10:31' }
+    { 
+      role: 'assistant', 
+      content: 'Chào bạn, đau đầu vùng trán có thể do nhiều nguyên nhân như căng thẳng, viêm xoang hoặc vấn đề về thị giác. Bạn có kèm theo triệu chứng nào khác không?', 
+      time: '10:31',
+      status: 'Verified'
+    },
+    {
+      role: 'assistant',
+      content: '...',
+      time: '10:32',
+      status: 'Thinking'
+    }
   ])
 
   return (
@@ -103,6 +114,23 @@ function App() {
               <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[80%] p-4 rounded-2xl shadow-sm ${msg.role === 'user' ? 'bg-industrial-blue text-white' : 'bg-white border border-slate-100 text-slate-800'}`}>
                   <p className="text-sm font-medium">{msg.content}</p>
+                  
+                  {msg.status && (
+                    <div className="mt-3 pt-3 border-t border-slate-50 flex items-center gap-2">
+                      {msg.status === 'Verified' && (
+                        <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 uppercase tracking-widest">
+                          <ShieldCheck size={12} />
+                          Verified
+                        </div>
+                      )}
+                      {msg.status === 'Thinking' && (
+                        <div className="flex items-center gap-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                          Thinking...
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  
                   <p className="text-[10px] opacity-50 mt-2 text-right">{msg.time}</p>
                 </div>
               </div>
