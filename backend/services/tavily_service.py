@@ -58,5 +58,23 @@ class TavilyService:
             
         return response
 
+    def format_results_for_llm(self, search_response: Dict[str, Any]) -> str:
+        """
+        Chuyển đổi kết quả search thành chuỗi văn bản để đưa vào context của LLM.
+        """
+        results = search_response.get("results", [])
+        if not results:
+            return "Không tìm thấy kết quả tìm kiếm nào phù hợp."
+            
+        formatted_text = "Dưới đây là một số thông tin tìm kiếm được:\n\n"
+        for i, res in enumerate(results, 1):
+            title = res.get("title", "N/A")
+            content = res.get("content", "")
+            url = res.get("url", "")
+            formatted_text += f"[{i}] Tiêu đề: {title}\n"
+            formatted_text += f"Nội dung: {content}\n"
+            formatted_text += f"Nguồn: {url}\n\n"
+            
+        return formatted_text
+
     # TODO: Thêm hàm extract nội dung từ URL sau khi search xong
-    # TODO: Thêm logic parse kết quả để LLM dễ đọc hơn
