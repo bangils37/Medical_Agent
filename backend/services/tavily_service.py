@@ -39,15 +39,24 @@ class TavilyService:
     async def search(self, query: str, search_depth: str = "basic", max_results: int = 5):
         """
         Thực hiện tìm kiếm cơ bản.
-        Tạm thời chưa lọc domain gì cả, cứ lấy kết quả thô đã.
         """
+        if not query:
+            return {"results": [], "query": query, "message": "Query is empty"}
+
         data = {
             "query": query, 
             "search_depth": search_depth, 
             "max_results": max_results
         }
         logger.info(f"Searching Tavily for query: {query}")
-        return await self._make_request("search", data)
+        response = await self._make_request("search", data)
+        
+        # Đảm bảo kết quả trả về luôn có list results
+        if not response or "results" not in response:
+            logger.warning(f"No results found for query: {query}")
+            return {"results": [], "query": query}
+            
+        return response
 
     # TODO: Thêm hàm extract nội dung từ URL sau khi search xong
     # TODO: Thêm logic parse kết quả để LLM dễ đọc hơn
