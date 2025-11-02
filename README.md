@@ -17,4 +17,14 @@ Dự án xây dựng AI Agent hỗ trợ tư vấn y tế thông minh.
 2. Kích hoạt: `.\venv\Scripts\activate` (Windows)
 3. Cài đặt dependencies: `pip install -r requirements.txt`
 
+## Cấu hình Search Engine
+Dự án sử dụng Tavily Search để tìm kiếm thông tin y tế thời gian thực.
+1. Đăng ký tài khoản tại [Tavily](https://tavily.com/).
+2. Lấy API Key.
+3. Thiết lập biến môi trường:
+   ```powershell
+   $env:TAVILY_API_KEY="your-api-key-here"
+   ```
+   Hoặc thêm vào file `.env` (sẽ hỗ trợ load tự động sau).
+
 > **Lưu ý về Dependency**: Hiện tại chúng tôi đang dùng `pydantic<2.0.0` để tương thích với phiên bản LangChain hiện tại. Nếu gặp lỗi `ImportError` liên quan đến pydantic, hãy kiểm tra lại phiên bản đã cài đặt.
