@@ -125,7 +125,7 @@ function App() {
                           </div>
                         )}
                         {msg.status === 'Thinking' && (
-                          <div className="flex items-center gap-1 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <div className="flex items-center gap-1 text-[10px] font-black text-slate-400 uppercase tracking-widest animate-pulse">
                             Thinking...
                           </div>
                         )}
