@@ -2,6 +2,8 @@ import logging
 from typing import Dict, Optional, List, Any
 import httpx
 
+from backend.config.constants import TRUSTED_MEDICAL_SOURCES
+
 logger = logging.getLogger(__name__)
 
 class TavilyService:
@@ -36,9 +38,9 @@ class TavilyService:
             # TODO: Cần handle retry hoặc fallback ở đây
             return {"results": [], "error": str(e)}
 
-    async def search(self, query: str, search_depth: str = "basic", max_results: int = 5):
+    async def search(self, query: str, search_depth: str = "basic", max_results: int = 5, use_trusted: bool = True):
         """
-        Thực hiện tìm kiếm cơ bản.
+        Thực hiện tìm kiếm. Có thể lọc theo domain uy tín.
         """
         if not query:
             return {"results": [], "query": query, "message": "Query is empty"}
@@ -48,7 +50,11 @@ class TavilyService:
             "search_depth": search_depth, 
             "max_results": max_results
         }
-        logger.info(f"Searching Tavily for query: {query}")
+        
+        if use_trusted:
+            data["include_domains"] = TRUSTED_MEDICAL_SOURCES
+            
+        logger.info(f"Searching Tavily (trusted={use_trusted}) for query: {query}")
         response = await self._make_request("search", data)
         
         # Đảm bảo kết quả trả về luôn có list results
