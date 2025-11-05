@@ -116,22 +116,25 @@ function App() {
                   <p className="text-sm font-medium">{msg.content}</p>
                   
                   {msg.status && (
-                    <div className="mt-3 pt-3 border-t border-slate-50 flex items-center gap-2">
-                      {msg.status === 'Verified' && (
-                        <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 uppercase tracking-widest">
-                          <ShieldCheck size={12} />
-                          Verified
-                        </div>
-                      )}
-                      {msg.status === 'Thinking' && (
-                        <div className="flex items-center gap-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                          Thinking...
-                        </div>
-                      )}
+                    <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        {msg.status === 'Verified' && (
+                          <div className="flex items-center gap-1 text-[10px] font-black text-emerald-600 uppercase tracking-widest">
+                            <ShieldCheck size={12} />
+                            Verified
+                          </div>
+                        )}
+                        {msg.status === 'Thinking' && (
+                          <div className="flex items-center gap-1 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            Thinking...
+                          </div>
+                        )}
+                      </div>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{msg.time}</p>
                     </div>
                   )}
                   
-                  <p className="text-[10px] opacity-50 mt-2 text-right">{msg.time}</p>
+                  {!msg.status && <p className="text-[10px] opacity-50 mt-2 text-right">{msg.time}</p>}
                 </div>
               </div>
             ))}
