@@ -31,6 +31,7 @@ class ElasticClient:
             basic_auth=(self.username, self.password)
             if self.username and self.password
             else None,
+            verify_certs=False,  # Temporarily disable SSL verification for local dev
         )
         logger.info(f"ElasticClient initialized with {self.url}")
 
