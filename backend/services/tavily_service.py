@@ -64,7 +64,9 @@ class TavilyService:
             
         # [Vấp ngã 1]: Thử nghiệm lọc spam thủ công bằng URL
         filtered_results = self.filter_spam_urls(response.get("results", []))
-        response["results"] = filtered_results
+        
+        # Giới hạn tối đa 5 kết quả để tiết kiệm context
+        response["results"] = filtered_results[:5]
             
         return response
 
