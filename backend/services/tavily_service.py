@@ -62,7 +62,27 @@ class TavilyService:
             logger.warning(f"No results found for query: {query}")
             return {"results": [], "query": query}
             
+        # [Vấp ngã 1]: Thử nghiệm lọc spam thủ công bằng URL
+        filtered_results = self.filter_spam_urls(response.get("results", []))
+        response["results"] = filtered_results
+            
         return response
+
+    def filter_spam_urls(self, results: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """
+        Lọc bỏ các kết quả từ các trang spam hoặc không liên quan.
+        Cách làm này hơi thủ công, có thể làm mất kết quả tốt.
+        """
+        spam_keywords = ["shopee", "lazada", "tiki", "ads", "coupon", "sale"]
+        clean_results = []
+        for res in results:
+            url = res.get("url", "").lower()
+            # Nếu URL chứa keyword spam thì bỏ qua
+            if any(spam in url for spam in spam_keywords):
+                logger.info(f"Filtered out spam URL: {url}")
+                continue
+            clean_results.append(res)
+        return clean_results
 
     def format_results_for_llm(self, search_response: Dict[str, Any]) -> str:
         """
