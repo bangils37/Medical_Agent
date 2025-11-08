@@ -27,4 +27,7 @@ Dự án sử dụng Tavily Search để tìm kiếm thông tin y tế thời gi
    ```
    Hoặc thêm vào file `.env` (sẽ hỗ trợ load tự động sau).
 
+### Lọc nguồn tin cậy
+Để đảm bảo chất lượng tư vấn, hệ thống mặc định lọc kết quả từ các nguồn y tế uy tín (Bộ Y tế, WHO, Mayo Clinic, ...). Danh sách này được định nghĩa tại `backend/config/constants.py`.
+
 > **Lưu ý về Dependency**: Hiện tại chúng tôi đang dùng `pydantic<2.0.0` để tương thích với phiên bản LangChain hiện tại. Nếu gặp lỗi `ImportError` liên quan đến pydantic, hãy kiểm tra lại phiên bản đã cài đặt.
