@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope, Search, ShieldCheck } from 'lucide-react'
+import ReactMarkdown from 'react-markdown'
 
 function App() {
   const [isSidebarOpen, setSidebarOpen] = useState(true)
@@ -113,7 +114,9 @@ function App() {
             {messages.map((msg, index) => (
               <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[80%] p-4 rounded-2xl shadow-sm ${msg.role === 'user' ? 'bg-industrial-blue text-white' : 'bg-white border border-slate-100 text-slate-800'}`}>
-                  <p className="text-sm font-medium">{msg.content}</p>
+                  <div className="text-sm font-medium">
+                    <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  </div>
                   
                   {msg.status && (
                     <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between">
