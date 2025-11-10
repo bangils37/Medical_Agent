@@ -38,6 +38,16 @@ class TavilyService:
             # TODO: Cần handle retry hoặc fallback ở đây
             return {"results": [], "error": str(e)}
 
+    def _optimize_search_query(self, query: str) -> str:
+        """
+        Tối ưu hóa câu truy vấn trước khi gửi đi.
+        Loại bỏ các từ thừa, chuẩn hóa format.
+        """
+        # Tạm thời chỉ trim và xóa dấu chấm hỏi
+        optimized = query.strip().replace("?", "")
+        # TODO: Cần thêm logic thông minh hơn để chèn từ khóa y tế
+        return optimized
+
     async def search(self, query: str, search_depth: str = "basic", max_results: int = 5, use_trusted: bool = True):
         """
         Thực hiện tìm kiếm. Có thể lọc theo domain uy tín.
