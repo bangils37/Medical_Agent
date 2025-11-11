@@ -31,6 +31,12 @@ class TavilyService:
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
                 response = await client.post(url, headers=self.headers, json=data)
+                
+                # [Vấp ngã 2]: Handle 429 thô sơ
+                if response.status_code == 429:
+                    logger.warning("Rate limit hit (429). Tạm thời trả về lỗi.")
+                    return {"results": [], "error": "Rate limit exceeded. Please try again later."}
+                
                 response.raise_for_status()
                 return response.json()
         except Exception as e:
