@@ -41,11 +41,11 @@ class TavilyService:
     def _optimize_search_query(self, query: str) -> str:
         """
         Tối ưu hóa câu truy vấn trước khi gửi đi.
-        Loại bỏ các từ thừa, chuẩn hóa format.
         """
-        # Tạm thời chỉ trim và xóa dấu chấm hỏi
         optimized = query.strip().replace("?", "")
-        # TODO: Cần thêm logic thông minh hơn để chèn từ khóa y tế
+        # Tự động chèn thêm từ khóa để định hướng kết quả y khoa
+        if "y tế" not in optimized.lower() and "sức khỏe" not in optimized.lower():
+            optimized += " thông tin y tế sức khỏe"
         return optimized
 
     async def search(self, query: str, search_depth: str = "basic", max_results: int = 5, use_trusted: bool = True):
@@ -55,8 +55,11 @@ class TavilyService:
         if not query:
             return {"results": [], "query": query, "message": "Query is empty"}
 
+        # Tối ưu query trước khi search
+        optimized_query = self._optimize_search_query(query)
+
         data = {
-            "query": query, 
+            "query": optimized_query, 
             "search_depth": search_depth, 
             "max_results": max_results
         }
