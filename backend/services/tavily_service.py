@@ -4,6 +4,8 @@ import httpx
 
 from backend.config.constants import TRUSTED_MEDICAL_SOURCES
 
+from backend.utils.helpers import retry_with_backoff
+
 logger = logging.getLogger(__name__)
 
 class TavilyService:
@@ -21,6 +23,7 @@ class TavilyService:
         }
         self.timeout = 10.0 # Tạm để 10s, có vẻ Tavily đôi khi hơi chậm
 
+    @retry_with_backoff(retries=3, backoff_in_seconds=2.0)
     async def _make_request(self, endpoint: str, data: Dict[str, Any]) -> Dict[str, Any]:
         """Helper to make direct HTTP requests to Tavily."""
         if not self.api_key:
@@ -32,17 +35,17 @@ class TavilyService:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
                 response = await client.post(url, headers=self.headers, json=data)
                 
-                # [Vấp ngã 2]: Handle 429 thô sơ
+                # Nâng cấp từ Vấp ngã 2: Raise exception để retry_with_backoff bắt được
                 if response.status_code == 429:
-                    logger.warning("Rate limit hit (429). Tạm thời trả về lỗi.")
-                    return {"results": [], "error": "Rate limit exceeded. Please try again later."}
+                    logger.error("Tavily Rate Limit hit!")
+                    response.raise_for_status() 
                 
                 response.raise_for_status()
                 return response.json()
         except Exception as e:
             logger.error(f"Tavily API error in {endpoint}: {e}")
-            # TODO: Cần handle retry hoặc fallback ở đây
-            return {"results": [], "error": str(e)}
+            # Raise lại để decorator xử lý retry
+            raise
 
     def _optimize_search_query(self, query: str) -> str:
         """
@@ -74,12 +77,16 @@ class TavilyService:
             data["include_domains"] = TRUSTED_MEDICAL_SOURCES
             
         logger.info(f"Searching Tavily (trusted={use_trusted}) for query: {query}")
-        response = await self._make_request("search", data)
-        
-        # Đảm bảo kết quả trả về luôn có list results
-        if not response or "results" not in response:
-            logger.warning(f"No results found for query: {query}")
-            return {"results": [], "query": query}
+        try:
+            response = await self._make_request("search", data)
+            
+            # Đảm bảo kết quả trả về luôn có list results
+            if not response or "results" not in response:
+                logger.warning(f"No results found for query: {query}")
+                return {"results": [], "query": query}
+        except Exception as e:
+            logger.error(f"Tavily search failed after retries: {e}")
+            return {"results": [], "error": "Search service temporarily unavailable", "query": query}
             
         # [Vấp ngã 1]: Thử nghiệm lọc spam thủ công bằng URL
         filtered_results = self.filter_spam_urls(response.get("results", []))
