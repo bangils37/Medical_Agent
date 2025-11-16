@@ -10,3 +10,7 @@ def setup_logging():
         ]
     )
     logging.info("Logging initialized")
+    
+    # Silence noisy logs (Vấp ngã 4)
+    logging.getLogger("urllib3").setLevel(logging.WARNING)
+    logging.getLogger("elasticsearch").setLevel(logging.WARNING)
