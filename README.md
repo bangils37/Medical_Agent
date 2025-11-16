@@ -30,4 +30,7 @@ Dự án sử dụng Tavily Search để tìm kiếm thông tin y tế thời gi
 ### Lọc nguồn tin cậy
 Để đảm bảo chất lượng tư vấn, hệ thống mặc định lọc kết quả từ các nguồn y tế uy tín (Bộ Y tế, WHO, Mayo Clinic, ...). Danh sách này được định nghĩa tại `backend/config/constants.py`.
 
+### Xử lý giới hạn API (Rate Limit)
+Hệ thống đã tích hợp cơ chế **Exponential Backoff Retry**. Nếu gặp lỗi `429 Too Many Requests` từ phía Tavily, API sẽ tự động thử lại tối đa 3 lần với thời gian chờ tăng dần (2s, 4s, 8s).
+
 > **Lưu ý về Dependency**: Hiện tại chúng tôi đang dùng `pydantic<2.0.0` để tương thích với phiên bản LangChain hiện tại. Nếu gặp lỗi `ImportError` liên quan đến pydantic, hãy kiểm tra lại phiên bản đã cài đặt.
