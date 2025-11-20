@@ -125,6 +125,12 @@ class TavilyService:
             title = res.get("title", "N/A")
             content = res.get("content", "")
             url = res.get("url", "")
+            
+            # [Vấp ngã 3]: Truncate thô sơ bằng ký tự để tránh tràn context
+            # Cắt bớt nếu nội dung quá dài (tạm để 1000 ký tự)
+            if len(content) > 1000:
+                content = content[:1000] + "... [nội dung bị cắt bớt]"
+                
             formatted_text += f"[{i}] Tiêu đề: {title}\n"
             formatted_text += f"Nội dung: {content}\n"
             formatted_text += f"Nguồn: {url}\n\n"
