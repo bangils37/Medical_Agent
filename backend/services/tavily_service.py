@@ -6,6 +6,8 @@ from backend.config.constants import TRUSTED_MEDICAL_SOURCES
 
 from backend.utils.helpers import retry_with_backoff
 
+from backend.utils.token_counter import count_tokens
+
 logger = logging.getLogger(__name__)
 
 class TavilyService:
@@ -112,9 +114,10 @@ class TavilyService:
             clean_results.append(res)
         return clean_results
 
-    def format_results_for_llm(self, search_response: Dict[str, Any]) -> str:
+    def format_results_for_llm(self, search_response: Dict[str, Any], max_tokens_per_result: int = 500) -> str:
         """
-        Chuyển đổi kết quả search thành chuỗi văn bản để đưa vào context của LLM.
+        Chuyển đổi kết quả search thành chuỗi văn bản.
+        Sử dụng token counter để truncate thông minh hơn.
         """
         results = search_response.get("results", [])
         if not results:
@@ -126,10 +129,14 @@ class TavilyService:
             content = res.get("content", "")
             url = res.get("url", "")
             
-            # [Vấp ngã 3]: Truncate thô sơ bằng ký tự để tránh tràn context
-            # Cắt bớt nếu nội dung quá dài (tạm để 1000 ký tự)
-            if len(content) > 1000:
-                content = content[:1000] + "... [nội dung bị cắt bớt]"
+            # Nâng cấp Vấp ngã 3: Truncate dựa trên token thực tế
+            token_count = count_tokens(content)
+            if token_count > max_tokens_per_result:
+                # Cắt bớt thô sơ nhưng có tính toán token hơn
+                # (Thực tế nên cắt từ list tokens nhưng đây là bản dev nhanh)
+                ratio = max_tokens_per_result / token_count
+                cutoff = int(len(content) * ratio)
+                content = content[:cutoff] + "... [nội dung bị cắt bớt để tối ưu token]"
                 
             formatted_text += f"[{i}] Tiêu đề: {title}\n"
             formatted_text += f"Nội dung: {content}\n"
