@@ -17,6 +17,9 @@ app.include_router(search_router)
 @app.on_event("startup")
 async def startup_event():
     app.state.elastic_client = ElasticClient()
+    # Ensure connection is established (Vấp ngã 3)
+    await app.state.elastic_client.client.info()
+    
     # Check connection
     if await app.state.elastic_client.ping():
         print("Connected to Elasticsearch")
