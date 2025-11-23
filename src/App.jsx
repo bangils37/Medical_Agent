@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown'
 
 function App() {
   const [isSidebarOpen, setSidebarOpen] = useState(true)
+  const [input, setInput] = useState('')
   const [messages, setMessages] = useState([
     { role: 'user', content: 'Tôi bị đau đầu vùng trán, có sao không bác sĩ?', time: '10:30' },
     { 
@@ -11,14 +12,39 @@ function App() {
       content: 'Chào bạn, đau đầu vùng trán có thể do nhiều nguyên nhân như căng thẳng, viêm xoang hoặc vấn đề về thị giác. Bạn có kèm theo triệu chứng nào khác không?', 
       time: '10:31',
       status: 'Verified'
-    },
-    {
-      role: 'assistant',
-      content: '...',
-      time: '10:32',
-      status: 'Thinking'
     }
   ])
+
+  const handleSend = () => {
+    if (!input.trim()) return
+
+    const userMsg = { role: 'user', content: input, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
+    setMessages(prev => [...prev, userMsg])
+    setInput('')
+
+    // SSE Streaming mock
+    const eventSource = new EventSource(`/api/chat/stream?q=${encodeURIComponent(input)}`)
+    
+    let assistantMsg = { role: 'assistant', content: '', time: '...', status: 'Thinking' }
+    setMessages(prev => [...prev, assistantMsg])
+
+    eventSource.onmessage = (event) => {
+      const data = JSON.parse(event.data)
+      if (data.done) {
+        eventSource.close()
+        return
+      }
+      // Update the last message with new chunks
+      setMessages(prev => {
+        const last = prev[prev.length - 1]
+        return [...prev.slice(0, -1), { ...last, content: last.content + data.chunk, status: null }]
+      })
+    }
+
+    eventSource.onerror = () => {
+      eventSource.close()
+    }
+  }
 
   return (
     <div className="flex h-screen bg-slate-50 font-sans circuit-bg overflow-hidden">
@@ -146,8 +172,20 @@ function App() {
 
         <div className="p-4 lg:p-8 border-t bg-white">
           <div className="max-w-3xl mx-auto flex gap-4">
-            <input type="text" placeholder="Nhập triệu chứng..." className="flex-1 border p-3 rounded-xl outline-none focus:border-blue-600 transition-all" />
-            <button className="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg shadow-blue-900/20">Gửi</button>
+            <input 
+              type="text" 
+              placeholder="Nhập triệu chứng..." 
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+              className="flex-1 border p-3 rounded-xl outline-none focus:border-blue-600 transition-all shadow-inner" 
+            />
+            <button 
+              onClick={handleSend}
+              className="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg shadow-blue-900/20 active:scale-95 transition-all"
+            >
+              Gửi
+            </button>
           </div>
         </div>
       </main>
