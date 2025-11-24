@@ -142,6 +142,9 @@ function App() {
                 <div className={`max-w-[80%] p-4 rounded-2xl shadow-sm ${msg.role === 'user' ? 'bg-industrial-blue text-white' : 'bg-white border border-slate-100 text-slate-800'}`}>
                   <div className={`text-sm font-medium ${msg.role === 'assistant' ? 'prose prose-slate prose-sm max-w-none' : ''}`}>
                     <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    {msg.role === 'assistant' && msg.status === 'Thinking' && (
+                      <span className="inline-block w-1.5 h-4 ml-1 bg-blue-400 animate-pulse align-middle"></span>
+                    )}
                   </div>
                   
                   {msg.status && (
