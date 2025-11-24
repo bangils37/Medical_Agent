@@ -1,10 +1,11 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope, Search, ShieldCheck } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 
 function App() {
   const [isSidebarOpen, setSidebarOpen] = useState(true)
   const [input, setInput] = useState('')
+  const scrollRef = useRef(null)
   const [messages, setMessages] = useState([
     { role: 'user', content: 'Tôi bị đau đầu vùng trán, có sao không bác sĩ?', time: '10:30' },
     { 
@@ -45,6 +46,12 @@ function App() {
       eventSource.close()
     }
   }
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    }
+  }, [messages])
 
   return (
     <div className="flex h-screen bg-slate-50 font-sans circuit-bg overflow-hidden">
@@ -135,7 +142,7 @@ function App() {
           <div className="w-8 h-8 bg-slate-100 rounded-full border border-slate-200"></div>
         </header>
 
-        <div className="flex-1 p-4 lg:p-8 overflow-y-auto">
+        <div className="flex-1 p-4 lg:p-8 overflow-y-auto" ref={scrollRef}>
           <div className="max-w-3xl mx-auto space-y-6">
             {messages.map((msg, index) => (
               <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
