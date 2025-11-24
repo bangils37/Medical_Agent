@@ -1,6 +1,8 @@
 import asyncio
 import sys
-from fastapi import FastAPI
+import uuid
+import time
+from fastapi import FastAPI, Request
 from src.app.api.v1.search import router as search_router
 from src.app.log.logging_config import setup_logging
 from src.app.clients.elastic_client import ElasticClient
@@ -13,6 +15,17 @@ if sys.platform == 'win32':
 
 app = FastAPI(title="Medical Retrieval Service", version="0.1.0")
 app.include_router(search_router)
+
+@app.middleware("http")
+async def add_request_id(request: Request, call_next):
+    request_id = str(uuid.uuid4())
+    start_time = time.time()
+    response = await call_next(request)
+    process_time = time.time() - start_time
+    response.headers["X-Request-ID"] = request_id
+    response.headers["X-Process-Time"] = str(process_time)
+    print(f"Request {request_id} processed in {process_time:.4f}s")
+    return response
 
 @app.on_event("startup")
 async def startup_event():
