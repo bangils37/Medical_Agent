@@ -6,6 +6,7 @@ function App() {
   const [isSidebarOpen, setSidebarOpen] = useState(true)
   const [input, setInput] = useState('')
   const scrollRef = useRef(null)
+  const bottomRef = useRef(null)
   const [messages, setMessages] = useState([
     { role: 'user', content: 'Tôi bị đau đầu vùng trán, có sao không bác sĩ?', time: '10:30' },
     { 
@@ -48,8 +49,10 @@ function App() {
   }
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    // [Vấp ngã 1] Dùng scrollIntoView({ behavior: 'smooth' }) nhưng bị jumpy khi có ảnh lớn
+    // Tạm thời fix bằng cách cuộn thẳng xuống cuối anchor div
+    if (bottomRef.current) {
+      bottomRef.current.scrollIntoView({ behavior: 'smooth' })
     }
   }, [messages])
 
@@ -177,6 +180,7 @@ function App() {
                 </div>
               </div>
             ))}
+            <div ref={bottomRef} />
           </div>
         </div>
 
