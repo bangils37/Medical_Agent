@@ -10,4 +10,15 @@ Service for retrieving medical information using Elasticsearch and Vector Search
 - OpenAI Embeddings (Planned)
 
 ## Setup
-(Coming soon)
+
+### 1. Run Elasticsearch locally
+Using Docker:
+```bash
+docker run -d --name elasticsearch -p 9200:9200 -e "discovery.type=single-node" -e "xpack.security.enabled=false" elasticsearch:8.10.2
+```
+
+### 2. Run the application
+```bash
+pip install -r requirements.txt
+python src/app/main.py
+```
