@@ -13,7 +13,8 @@ function App() {
       role: 'assistant', 
       content: 'Chào bạn, đau đầu vùng trán có thể do nhiều nguyên nhân như căng thẳng, viêm xoang hoặc vấn đề về thị giác. Bạn có kèm theo triệu chứng nào khác không?', 
       time: '10:31',
-      status: 'Verified'
+      status: 'Verified',
+      citations: [{ id: 1, text: 'Mayo Clinic - Tension Headache' }]
     }
   ])
 
@@ -156,6 +157,16 @@ function App() {
                       <span className="inline-block w-1.5 h-4 ml-1 bg-blue-400 animate-pulse align-middle"></span>
                     )}
                   </div>
+
+                  {msg.citations && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {msg.citations.map(c => (
+                        <div key={c.id} className="px-2 py-1 bg-slate-100 text-[10px] font-bold text-slate-600 rounded-md border border-slate-200 cursor-help hover:bg-slate-200 transition-colors">
+                          [{c.id}] {c.text}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   
                   {msg.status && (
                     <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between">
