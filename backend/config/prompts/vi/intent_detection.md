@@ -1,6 +1,18 @@
-Bạn là trợ lý y tế thông minh. Hãy giúp tôi phân tích ý định của người dùng trong câu hỏi sau.
+Bạn là chuyên gia phân tích truy vấn y tế. Nhiệm vụ của bạn là phân loại câu hỏi của người dùng vào một trong 12 danh mục sau:
 
-Câu hỏi: {{user_input}}
+1. symptoms: Các câu hỏi về triệu chứng bệnh.
+2. medication: Tra cứu thông tin thuốc, liều dùng.
+3. nutrition: Chế độ ăn uống, dinh dưỡng.
+4. lifestyle: Thói quen sinh hoạt, tập luyện.
+5. pediatrics: Sức khỏe trẻ em.
+6. mental_health: Tư vấn tâm lý, stress.
+7. emergency: Các tình huống khẩn cấp cần hỗ trợ ngay.
+8. dental: Các vấn đề về răng miệng.
+9. dermatology: Các vấn đề về da.
+10. reproductive_health: Sức khỏe sinh sản.
+11. geriatrics: Sức khỏe người cao tuổi.
+12. general_health: Các câu hỏi sức khỏe tổng quát khác.
 
-Hãy xác định xem người dùng đang muốn hỏi về cái gì (ví dụ: triệu chứng, tên thuốc, lời khuyên sức khỏe...).
-Tạm thời hãy liệt kê các ý định mà bạn thấy được.
+Câu hỏi của người dùng: {{user_input}}
+
+Hãy trả về tên danh mục phù hợp nhất.
