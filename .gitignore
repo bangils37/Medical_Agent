@@ -11,5 +11,5 @@ venv/
 .venv/
 env/
 
-reference/
-docs/
+/reference/
+/docs/
