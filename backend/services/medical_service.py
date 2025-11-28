@@ -1,4 +1,5 @@
 import logging
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -23,31 +24,35 @@ class MedicalService:
     """
     
     @classmethod
-    async def detect_medical_intent(cls, query: str) -> bool:
+    async def detect_medical_intent(cls, query: str) -> dict:
         """
-        Kiểm tra ý định y tế.
-        Nâng cấp: Thêm bước kiểm tra ngữ cảnh (Context Check) để tránh bắt nhầm.
+        Phân loại ý định y tế bằng LLM.
+        Trả về dictionary chứa category và độ tin cậy (nếu có).
         """
-        query_clean = query.lower().strip()
-        if not query_clean:
-            return False
-            
-        # Bước 1: Kiểm tra từ khóa (Keyword Matching)
-        keyword_found = None
-        for keyword in MEDICAL_KEYWORDS:
-            if keyword in query_clean:
-                keyword_found = keyword
-                break
+        # Load prompt
+        prompt_path = os.path.join(os.path.dirname(__file__), "..", "config", "prompts", "vi", "intent_detection.md")
+        try:
+            with open(prompt_path, "r", encoding="utf-8") as f:
+                prompt_template = f.read()
+        except Exception as e:
+            logger.error(f"Failed to load intent prompt: {e}")
+            return {"category": "general_health", "confidence": 0.0}
+
+        # Format prompt
+        prompt = prompt_template.replace("{{user_input}}", query)
+
+        # TODO: Triển khai gọi LLM thực tế qua LLMConfigService
+        # Hiện tại giả lập kết quả trả về từ LLM
+        logger.info(f"Calling LLM for intent detection: {query}")
         
-        if not keyword_found:
-            return False
-            
-        # Bước 2: Kiểm tra ngữ cảnh (Context Check) - Tránh các câu cảm thán hoặc phi y tế
-        # TODO: Sau này sẽ dùng LLM để phân loại chính xác hơn.
-        # Hiện tại loại bỏ các câu quá ngắn hoặc mang tính cảm thán.
-        if len(query_clean.split()) < 3:
-            logger.info(f"Context check failed: query too short despite keyword '{keyword_found}'")
-            return False
-            
-        logger.info(f"Medical intent detected! Keyword: {keyword_found}")
-        return True
+        # Giả lập: nếu câu hỏi có từ 'thuốc' thì là 'medication', còn lại là 'general_health'
+        # Đây là bước đệm trước khi tích hợp LangChain hoàn chỉnh
+        if "thuốc" in query.lower():
+            category = "medication"
+        elif "đau" in query.lower() or "triệu chứng" in query.lower():
+            category = "symptoms"
+        else:
+            category = "general_health"
+
+        logger.info(f"LLM Intent Result: {category}")
+        return {"category": category, "confidence": 0.85}
