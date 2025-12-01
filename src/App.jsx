@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope, Search, ShieldCheck } from 'lucide-react'
+import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope, Search, ShieldCheck, Copy, Check } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 
 function App() {
@@ -150,7 +150,14 @@ function App() {
           <div className="max-w-3xl mx-auto space-y-6">
             {messages.map((msg, index) => (
               <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[80%] p-4 rounded-2xl shadow-sm ${msg.role === 'user' ? 'bg-industrial-blue text-white' : 'bg-white border border-slate-100 text-slate-800'}`}>
+                <div className={`max-w-[80%] p-4 rounded-2xl shadow-sm relative group/msg ${msg.role === 'user' ? 'bg-industrial-blue text-white' : 'bg-white border border-slate-100 text-slate-800'}`}>
+                  <button 
+                    onClick={() => navigator.clipboard.writeText(msg.content)}
+                    className="absolute top-2 right-2 p-1.5 bg-slate-100 text-slate-400 rounded-md opacity-0 group-hover/msg:opacity-100 transition-opacity hover:text-slate-600"
+                  >
+                    <Copy size={12} />
+                  </button>
+                  
                   <div className={`text-sm font-medium ${msg.role === 'assistant' ? 'prose prose-slate prose-sm max-w-none' : ''}`}>
                     <ReactMarkdown>{msg.content}</ReactMarkdown>
                     {msg.role === 'assistant' && msg.status === 'Thinking' && (
