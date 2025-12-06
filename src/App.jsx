@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope, Search, ShieldCheck, Copy, Check } from 'lucide-react'
+import { Menu, X, Plus, MessageSquare, History, User, LogOut, Dna, Stethoscope, Search, ShieldCheck, Copy, Check, ThumbsUp, ThumbsDown } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 
 function App() {
@@ -151,12 +151,25 @@ function App() {
             {messages.map((msg, index) => (
               <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[80%] p-4 rounded-2xl shadow-sm relative group/msg ${msg.role === 'user' ? 'bg-industrial-blue text-white' : 'bg-white border border-slate-100 text-slate-800'}`}>
-                  <button 
-                    onClick={() => navigator.clipboard.writeText(msg.content)}
-                    className="absolute top-2 right-2 p-1.5 bg-slate-100 text-slate-400 rounded-md opacity-0 group-hover/msg:opacity-100 transition-opacity hover:text-slate-600"
-                  >
-                    <Copy size={12} />
-                  </button>
+                  <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover/msg:opacity-100 transition-opacity">
+                    <button 
+                      onClick={() => navigator.clipboard.writeText(msg.content)}
+                      className="p-1.5 bg-slate-100 text-slate-400 rounded-md hover:text-slate-600 transition-colors"
+                      title="Copy"
+                    >
+                      <Copy size={12} />
+                    </button>
+                    {msg.role === 'assistant' && (
+                      <>
+                        <button className="p-1.5 bg-slate-100 text-slate-400 rounded-md hover:text-emerald-600 transition-colors" title="Helpful">
+                          <ThumbsUp size={12} />
+                        </button>
+                        <button className="p-1.5 bg-slate-100 text-slate-400 rounded-md hover:text-red-600 transition-colors" title="Not helpful">
+                          <ThumbsDown size={12} />
+                        </button>
+                      </>
+                    )}
+                  </div>
                   
                   <div className={`text-sm font-medium ${msg.role === 'assistant' ? 'prose prose-slate prose-sm max-w-none' : ''}`}>
                     <ReactMarkdown>{msg.content}</ReactMarkdown>
