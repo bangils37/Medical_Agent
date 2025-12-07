@@ -4,7 +4,12 @@ import ReactMarkdown from 'react-markdown'
 
 function App() {
   const [isSidebarOpen, setSidebarOpen] = useState(true)
+  const [isMounted, setIsMounted] = useState(false)
   const [input, setInput] = useState('')
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
   const scrollRef = useRef(null)
   const bottomRef = useRef(null)
   const [messages, setMessages] = useState([
@@ -172,7 +177,11 @@ function App() {
                   </div>
                   
                   <div className={`text-sm font-medium ${msg.role === 'assistant' ? 'prose prose-slate prose-sm max-w-none' : ''}`}>
-                    <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    {isMounted ? (
+                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    ) : (
+                      <p>{msg.content}</p>
+                    )}
                     {msg.role === 'assistant' && msg.status === 'Thinking' && (
                       <span className="inline-block w-1.5 h-4 ml-1 bg-blue-400 animate-pulse align-middle"></span>
                     )}
