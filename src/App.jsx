@@ -3,18 +3,15 @@ import {
   MessageSquare, Plus, User, Settings, Search, Send, 
   Paperclip, Mic, LogOut, ShieldCheck, Dna, Activity,
   ChevronLeft, ChevronRight, X, FileText, Zap, Info,
-  Menu, BrainCircuit, Activity as ActivityIcon,
-  FlaskConical, Stethoscope, ScanEye, Library
+  Eye, EyeOff, Mail, Lock, Languages, FolderOpen,
+  LayoutGrid, Library, Stethoscope, TestTube2, ScanEye,
+  History, TrendingUp, FlaskConical, BrainCircuit, Menu
 } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+// import { motion, AnimatePresence } from 'framer-motion' // TODO: Add animations later
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
-import ActionCard from './components/ActionCard'
-import AuthModal from './components/AuthModal'
-import Breadcrumbs from './components/Breadcrumbs'
-import LangGraphVisualizer from './components/LangGraphVisualizer'
-
+// --- Translations ---
 const TRANSLATIONS = {
   vi: {
     sidebar: {
@@ -55,6 +52,18 @@ const TRANSLATIONS = {
       placeholder: "Nhập triệu chứng hoặc dán kết quả xét nghiệm tại đây...",
       support: "Hỗ trợ: PDF, JPG, DICOM, Voice",
       warning: "MeAg có thể đưa ra thông tin không chính xác. Luôn tham vấn ý kiến bác sĩ chuyên môn."
+    },
+    auth: {
+      welcome: "Chào mừng bạn!",
+      sub: "Nền tảng AI y tế thế hệ mới",
+      login: "Đăng nhập",
+      register: "Đăng ký",
+      email_label: "Email định danh",
+      pass_label: "Mật khẩu xác thực",
+      forgot: "Quên mật khẩu?",
+      submit_login: "Vào hệ thống",
+      submit_register: "Bắt đầu ngay",
+      social: "Hoặc kết nối qua"
     }
   },
   en: {
@@ -87,7 +96,7 @@ const TRANSLATIONS = {
         lab: { title: "Lab Analysis", desc: "Interpret hematology, biochemistry, and pathology results." },
         symptom: { title: "Symptom Checker", desc: "Analyze symptoms and suggest differential diagnoses." },
         imaging: { title: "Imaging AI", desc: "Analyze MRI, CT, and X-Ray via specialized AI engines." },
-        library: { title: "Medical Library", desc: "Access data from PubMed, HPO and clinical literature." }
+        library: { title: "Medical Library", desc: "Access data from PubMed, HPO, and clinical literature." }
       }
     },
     chat: {
@@ -96,8 +105,56 @@ const TRANSLATIONS = {
       placeholder: "Enter symptoms or paste test results here...",
       support: "Support: PDF, JPG, DICOM, Voice",
       warning: "MeAg can provide inaccurate information. Always consult a specialist doctor."
+    },
+    auth: {
+      welcome: "Welcome Back!",
+      sub: "Next-Gen Medical AI Platform",
+      login: "Login",
+      register: "Register",
+      email_label: "Identity Email",
+      pass_label: "Authentication Password",
+      forgot: "Forgot password?",
+      submit_login: "Access System",
+      submit_register: "Get Started",
+      social: "Or connect via"
     }
   }
+}
+
+// TODO: Extract this to a separate file
+const AuthModal = ({ isOpen, onClose, lang }) => {
+  const [isLogin, setIsLogin] = useState(true)
+  const [showPassword, setShowPassword] = useState(false)
+  const t = TRANSLATIONS[lang || 'vi'].auth
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md">
+      <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden relative">
+        <button onClick={onClose} className="absolute top-6 right-6 p-2 hover:bg-slate-100 rounded-full transition-colors">
+          <X size={20} className="text-slate-400" />
+        </button>
+        <div className="p-8">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-black text-slate-800">{t.welcome}</h2>
+            <p className="text-slate-500 text-sm">{t.sub}</p>
+          </div>
+          
+          <div className="flex bg-slate-100 p-1 rounded-xl mb-6">
+            <button onClick={() => setIsLogin(true)} className={`flex-1 py-2 text-sm font-bold rounded-lg ${isLogin ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500'}`}>Đăng nhập</button>
+            <button onClick={() => setIsLogin(false)} className={`flex-1 py-2 text-sm font-bold rounded-lg ${!isLogin ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500'}`}>Đăng ký</button>
+          </div>
+
+          <form className="space-y-4">
+            <input type="email" placeholder="Email" className="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl" />
+            <input type="password" placeholder="Password" className="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl" />
+            <button className="w-full py-4 bg-blue-600 text-white rounded-xl font-bold uppercase tracking-wider shadow-lg shadow-blue-200">{isLogin ? 'Vào hệ thống' : 'Bắt đầu ngay'}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 function App() {
@@ -109,17 +166,9 @@ function App() {
   const [isChatActive, setIsChatActive] = useState(false)
   const [isMobile, setIsMobile] = useState(window.innerWidth < 1024)
   const [isStreaming, setIsStreaming] = useState(false)
-  const [showVisualizer, setShowVisualizer] = useState(false)
   
   const t = TRANSLATIONS[lang]
   const scrollRef = useRef(null)
-
-  const [traceSteps, setTraceSteps] = useState([
-    { label: 'Yêu cầu đầu vào', type: 'action', active: true },
-    { label: 'Phân tích thực thể', type: 'process', active: false },
-    { label: 'Truy xuất PubMed', type: 'process', active: false },
-    { label: 'Tổng hợp kết luận', type: 'result', active: false },
-  ])
 
   useEffect(() => {
     const handleResize = () => {
@@ -146,38 +195,47 @@ function App() {
     setMessages(prev => [...prev, userMsg])
     setInputValue('')
     
-    // Mock Streaming
     setIsStreaming(true)
     setTimeout(() => {
       setMessages(prev => [...prev, { 
         role: 'assistant', 
-        content: 'Đang phân tích dữ liệu lâm sàng...', 
+        content: 'Đang xử lý...', 
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        metadata: { status: "Verified", engine: "MeAg-v2" }
+        metadata: { status: "Verified", engine: "MeAg-v1" }
       }])
       setIsStreaming(false)
-    }, 1500)
+    }, 1000)
   }
 
+  // TODO: Add confirmation dialog
   const startNewChat = () => {
-    if (window.confirm("Bạn có chắc muốn xóa lịch sử chat và bắt đầu mới?")) {
-      setMessages([])
-      setIsChatActive(false)
-      setInputValue('')
-    }
+    setMessages([])
+    setIsChatActive(false)
+    setInputValue('')
   }
+
+  // TODO: Extract this to a separate file
+  const ActionCard = ({ icon: Icon, title, desc, color }) => (
+    <div 
+      onClick={() => onSend(title)}
+      className="bg-white border border-slate-100 p-6 rounded-3xl shadow-sm hover:shadow-xl transition-all cursor-pointer group flex flex-col items-center text-center"
+    >
+      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${color}`}>
+        <Icon size={24} />
+      </div>
+      <h3 className="font-bold text-slate-800 mb-1">{title}</h3>
+      <p className="text-xs text-slate-400 leading-relaxed">{desc}</p>
+    </div>
+  )
 
   return (
-    <div className="flex w-full h-[100dvh] bg-slate-50 overflow-hidden font-sans relative">
+    <div className="flex w-full h-[100dvh] bg-slate-50 overflow-hidden font-sans">
       {/* Sidebar */}
-      <motion.nav 
-        animate={{ width: isSidebarOpen ? (isMobile ? '100%' : 300) : 0 }}
-        className={`h-full bg-slate-900 flex flex-col z-50 overflow-hidden ${isMobile && !isSidebarOpen ? 'hidden' : ''} ${isMobile ? 'fixed inset-0' : 'relative'}`}
-      >
+      <nav className={`h-full bg-slate-900 flex flex-col z-50 transition-all duration-300 ${isSidebarOpen ? (isMobile ? 'w-full fixed inset-0' : 'w-72') : 'w-0 overflow-hidden'}`}>
         <div className="p-6 flex items-center justify-between border-b border-white/5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-lg">
-              <Dna size={20} />
+            <div className="w-8 h-8 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+              <Dna size={16} />
             </div>
             <h1 className="font-black text-xl text-white tracking-tighter">MeAg</h1>
           </div>
@@ -185,7 +243,7 @@ function App() {
         </div>
 
         <div className="p-4 space-y-4 flex-1 overflow-y-auto">
-          <button onClick={startNewChat} className="w-full py-3 bg-blue-600/10 text-blue-400 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-600/20 transition-all border border-blue-600/20">
+          <button onClick={startNewChat} className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-700 transition-all shadow-lg shadow-blue-900/20">
             <Plus size={18} /> {t.sidebar.new_chat}
           </button>
           
@@ -193,111 +251,78 @@ function App() {
             <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2 mb-2">{t.sidebar.history}</p>
             <div className="p-3 bg-white/5 rounded-xl text-white text-xs font-medium cursor-pointer border border-white/10">{t.sidebar.recent.h1}</div>
           </div>
-          
-          <div className="pt-4 space-y-1 border-t border-white/5">
-             <button onClick={() => setShowVisualizer(!showVisualizer)} className="w-full flex items-center gap-3 p-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all text-xs font-bold">
-               <ActivityIcon size={18} /> {t.sidebar.node_status}
-             </button>
-             <button className="w-full flex items-center gap-3 p-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all text-xs font-bold">
-               <Settings size={18} /> {t.sidebar.settings}
-             </button>
-          </div>
         </div>
 
         <div className="p-4 border-t border-white/5">
           <button onClick={() => setShowAuth(true)} className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-white/5 transition-all group">
             <div className="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center"><User size={20} className="text-slate-400" /></div>
-            <div className="flex-1 text-left"><p className="text-xs font-black text-white">Bang Nguyen</p></div>
+            <div className="flex-1 text-left truncate"><p className="text-xs font-black text-white">Bang Nguyen</p></div>
             <LogOut size={16} className="text-slate-600 group-hover:text-red-400 transition-colors" />
           </button>
         </div>
-      </motion.nav>
+      </nav>
 
       <main className="flex-1 flex flex-col relative">
-        <header className="h-20 border-b border-slate-200 bg-white/80 backdrop-blur-md flex items-center justify-between px-8 z-40">
+        <header className="h-16 border-b border-slate-200 bg-white/80 backdrop-blur-md flex items-center justify-between px-6 z-40">
           <div className="flex items-center gap-4">
-            <button onClick={() => setSidebarOpen(!isSidebarOpen)} className="p-2 hover:bg-slate-100 rounded-xl text-slate-500">
+            <button onClick={() => setSidebarOpen(!isSidebarOpen)} className="p-2 hover:bg-slate-100 rounded-lg text-slate-500">
               {isSidebarOpen ? <ChevronLeft size={20} /> : <Menu size={20} />}
             </button>
             <div>
-              <h2 className="font-black text-slate-800 tracking-tight">{t.header.center_name}</h2>
+              <h2 className="font-bold text-slate-800 tracking-tight">{t.header.center_name}</h2>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t.header.secure_protocol}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-4">
-             <div className="bg-slate-100 p-1 rounded-xl flex gap-1">
-                <button onClick={() => setLang('vi')} className={`px-3 py-1 text-[10px] font-black rounded-lg transition-all ${lang === 'vi' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-400'}`}>VI</button>
-                <button onClick={() => setLang('en')} className={`px-3 py-1 text-[10px] font-black rounded-lg transition-all ${lang === 'en' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-400'}`}>EN</button>
+             <div className="bg-slate-100 p-1 rounded-lg flex gap-1">
+                <button onClick={() => setLang('vi')} className={`px-2 py-0.5 text-[10px] font-bold rounded-md ${lang === 'vi' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-400'}`}>VI</button>
+                <button onClick={() => setLang('en')} className={`px-2 py-0.5 text-[10px] font-bold rounded-md ${lang === 'en' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-400'}`}>EN</button>
              </div>
           </div>
         </header>
 
-        {isChatActive && <Breadcrumbs steps={traceSteps} />}
-
-        <div className="flex-1 overflow-y-auto p-8 relative scrollbar-hide">
+        <div className="flex-1 overflow-y-auto p-6 relative">
           {!isChatActive ? (
             <div className="h-full flex flex-col items-center justify-center space-y-12 pb-20">
               <div className="text-center space-y-4">
-                <div className="w-24 h-24 bg-blue-600 rounded-[2.5rem] flex items-center justify-center text-white shadow-2xl mx-auto mb-8 relative group">
-                  <Dna size={48} className="group-hover:rotate-180 transition-transform duration-1000" />
-                  <div className="absolute inset-0 bg-blue-600/20 rounded-[2.5rem] scale-150 animate-pulse -z-10" />
+                <div className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center text-white shadow-2xl mx-auto mb-8">
+                  <Dna size={40} />
                 </div>
-                <h1 className="text-5xl font-black text-slate-900 tracking-tighter leading-tight">{t.dashboard.welcome}</h1>
-                <p className="text-slate-500 font-medium max-w-xl mx-auto text-lg">{t.dashboard.subtitle}</p>
+                <h1 className="text-4xl font-black text-slate-900 tracking-tighter">{t.dashboard.welcome}</h1>
+                <p className="text-slate-500 font-medium max-w-md mx-auto">{t.dashboard.subtitle}</p>
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-5xl">
-                <ActionCard icon={FlaskConical} title={t.dashboard.cards.lab.title} description={t.dashboard.cards.lab.desc} />
-                <ActionCard icon={Stethoscope} title={t.dashboard.cards.symptom.title} description={t.dashboard.cards.symptom.desc} />
-                <ActionCard icon={ScanEye} title={t.dashboard.cards.imaging.title} description={t.dashboard.cards.imaging.desc} />
-                <ActionCard icon={Library} title={t.dashboard.cards.library.title} description={t.dashboard.cards.library.desc} />
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full max-w-4xl">
+                <ActionCard icon={FlaskConical} title={t.dashboard.cards.lab.title} desc={t.dashboard.cards.lab.desc} color="bg-emerald-50 text-emerald-600" />
+                <ActionCard icon={Stethoscope} title={t.dashboard.cards.symptom.title} desc={t.dashboard.cards.symptom.desc} color="bg-blue-50 text-blue-600" />
+                <ActionCard icon={ScanEye} title={t.dashboard.cards.imaging.title} desc={t.dashboard.cards.imaging.desc} color="bg-purple-50 text-purple-600" />
+                <ActionCard icon={Library} title={t.dashboard.cards.library.title} desc={t.dashboard.cards.library.desc} color="bg-orange-50 text-orange-600" />
               </div>
             </div>
           ) : (
-            <div className="max-w-4xl mx-auto space-y-8 pb-40 flex">
-              <div className="flex-1 space-y-8">
-                {messages.map((msg, i) => (
-                  <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`flex gap-4 max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg ${msg.role === 'user' ? 'bg-white text-slate-400 border border-slate-100' : 'bg-blue-600 text-white'}`}>
-                        {msg.role === 'user' ? <User size={18} /> : <BrainCircuit size={18} />}
-                      </div>
-                      <div className={`p-6 rounded-[2rem] shadow-xl ${msg.role === 'user' ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-white text-slate-800 rounded-tl-none border border-slate-50'}`}>
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
-                        {msg.metadata && (
-                          <div className="mt-4 pt-4 border-t border-slate-50 flex items-center gap-4 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                            <span className="text-blue-600 flex items-center gap-1"><ShieldCheck size={12} /> {msg.metadata.status}</span>
-                            <span>Engine: {msg.metadata.engine}</span>
-                          </div>
-                        )}
-                      </div>
+            <div className="max-w-3xl mx-auto space-y-6 pb-32">
+              {messages.map((msg, i) => (
+                <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`flex gap-3 max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shadow-lg ${msg.role === 'user' ? 'bg-white text-slate-400 border border-slate-100' : 'bg-blue-600 text-white'}`}>
+                      {msg.role === 'user' ? <User size={16} /> : <BrainCircuit size={16} />}
+                    </div>
+                    <div className={`p-4 rounded-2xl shadow-sm ${msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-white text-slate-800 border border-slate-50'}`}>
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
                     </div>
                   </div>
-                ))}
-                <div ref={scrollRef} />
-              </div>
-
-              <AnimatePresence>
-                {showVisualizer && (
-                  <motion.div 
-                    initial={{ width: 0, opacity: 0, x: 20 }}
-                    animate={{ width: 320, opacity: 1, x: 0 }}
-                    exit={{ width: 0, opacity: 0, x: 20 }}
-                    className="hidden lg:block ml-8"
-                  >
-                    <LangGraphVisualizer nodes={[{id: 'input', label: 'Input'}, {id: 'process', label: 'Analysis'}, {id: 'output', label: 'Output'}]} activeNode="process" />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                </div>
+              ))}
+              <div ref={scrollRef} />
             </div>
           )}
         </div>
 
-        <div className="absolute bottom-10 left-0 right-0 px-8 z-30">
-          <div className="max-w-4xl mx-auto relative">
-             <div className="bg-white/80 backdrop-blur-2xl p-2 rounded-3xl border border-slate-100 shadow-2xl flex items-center gap-3">
-               <button className="p-3 text-slate-400 hover:text-blue-600 transition-colors"><Paperclip size={20} /></button>
+        <div className="absolute bottom-8 left-0 right-0 px-6 z-30">
+          <div className="max-w-3xl mx-auto relative">
+             <div className="bg-white p-2 rounded-2xl border border-slate-100 shadow-xl flex items-center gap-3">
+               <button className="p-2 text-slate-400 hover:text-blue-600 transition-colors"><Paperclip size={20} /></button>
                <input 
                  className="flex-1 bg-transparent border-none focus:ring-0 text-sm font-medium py-3" 
                  placeholder={t.chat.placeholder}
@@ -305,14 +330,14 @@ function App() {
                  onChange={e => setInputValue(e.target.value)}
                  onKeyDown={e => e.key === 'Enter' && onSend()}
                />
-               <button onClick={onSend} className="p-3 bg-blue-600 text-white rounded-2xl shadow-lg shadow-blue-900/20 hover:scale-105 active:scale-95 transition-all"><Send size={20} /></button>
+               <button onClick={onSend} className="p-3 bg-blue-600 text-white rounded-xl shadow-lg shadow-blue-900/20 hover:scale-105 active:scale-95 transition-all"><Send size={20} /></button>
              </div>
              <p className="mt-4 text-[10px] text-center font-black text-slate-400 uppercase tracking-widest">{t.chat.warning}</p>
           </div>
         </div>
       </main>
 
-      <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} />
+      <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} lang={lang} />
     </div>
   )
 }
