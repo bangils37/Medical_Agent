@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     ELASTIC_USER: str = Field("")
     ELASTIC_PASS: str = Field("")
 
+    # Qdrant
+    QDRANT_URL: str = Field("http://localhost:6333")
+    QDRANT_API_KEY: str = Field("")
+
     class Config:
         env_file = ".env"
 
