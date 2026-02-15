@@ -12,3 +12,10 @@ class QdrantDB:
     def close(self):
         self.client.close()
         logger.info("Qdrant client closed")
+
+    def create_collection(self, collection_name: str, vector_size: int = 1536):
+        self.client.recreate_collection(
+            collection_name=collection_name,
+            vectors_config={"size": vector_size, "distance": "Cosine"}
+        )
+        logger.info(f"Collection {collection_name} created")
