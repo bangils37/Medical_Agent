@@ -1,5 +1,6 @@
 import logging
 from qdrant_client import QdrantClient as BaseQdrantClient
+from qdrant_client.models import PointStruct
 from src.app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -23,3 +24,10 @@ class QdrantDB:
             vectors_config={"size": vector_size, "distance": "Cosine"}
         )
         logger.info(f"Collection {collection_name} created")
+
+    def upsert_points(self, collection_name: str, points: list):
+        self.client.upsert(
+            collection_name=collection_name,
+            points=points
+        )
+        logger.info(f"Upserted {len(points)} points into {collection_name}")
