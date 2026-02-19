@@ -16,3 +16,9 @@ class OpenAIEmbeddingClient:
 
     async def close(self):
         logger.info("OpenAIEmbeddingClient closed")
+
+    async def embed_texts(self, texts: List[str]) -> List[List[float]]:
+        return await self._embeddings.aembed_documents(texts)
+
+    async def embed_query(self, query: str) -> List[float]:
+        return await self._embeddings.aembed_query(query)
