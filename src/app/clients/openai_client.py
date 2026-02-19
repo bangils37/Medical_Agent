@@ -10,7 +10,8 @@ class OpenAIEmbeddingClient:
         self.api_key = api_key or settings.OPENAI_API_KEY
         self._embeddings = OpenAIEmbeddings(
             openai_api_key=self.api_key,
-            model="text-embedding-3-small"
+            model="text-embedding-3-small",
+            max_retries=3
         )
         logger.info("OpenAIEmbeddingClient initialized")
 
