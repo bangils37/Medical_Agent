@@ -5,3 +5,4 @@ pydantic-settings
 elasticsearch
 python-dotenv
 qdrant-client
+langchain-openai
