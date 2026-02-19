@@ -19,11 +19,22 @@ class QdrantDB:
         logger.info("Qdrant client closed")
 
     def create_collection(self, collection_name: str, vector_size: int = 1536):
-        self.client.recreate_collection(
-            collection_name=collection_name,
-            vectors_config={"size": vector_size, "distance": "Cosine"}
-        )
-        logger.info(f"Collection {collection_name} created")
+        # Check if collection exists and has different vector size (Vấp ngã 1)
+        try:
+            existing = self.client.get_collection(collection_name)
+            if existing.config.params.vectors.size != vector_size:
+                logger.warning(f"Dimension mismatch for {collection_name}. Recreating...")
+                self.client.recreate_collection(
+                    collection_name=collection_name,
+                    vectors_config={"size": vector_size, "distance": "Cosine"}
+                )
+        except Exception:
+            # Collection does not exist
+            self.client.recreate_collection(
+                collection_name=collection_name,
+                vectors_config={"size": vector_size, "distance": "Cosine"}
+            )
+        logger.info(f"Collection {collection_name} ready with size {vector_size}")
 
     def upsert_points(self, collection_name: str, points: list):
         self.client.upsert(
