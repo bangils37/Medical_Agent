@@ -19,6 +19,9 @@ docker run -d --name elasticsearch -p 9200:9200 -e "discovery.type=single-node" 
 
 ### 2. Run the application
 ```bash
+# Setup Environment Variables
+# export OPENAI_API_KEY=sk-...
+
 pip install -r requirements.txt
 python src/app/main.py
 ```
