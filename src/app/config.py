@@ -1,7 +1,9 @@
 from pydantic import Field
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    
     APP_NAME: str = Field("retrieval_service")
     VERSION: str = Field("0.1.0")
     
@@ -16,8 +18,5 @@ class Settings(BaseSettings):
 
     # OpenAI
     OPENAI_API_KEY: str = Field("")
-
-    class Config:
-        env_file = ".env"
 
 settings = Settings()
