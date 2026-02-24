@@ -26,7 +26,7 @@ class QdrantDB:
                 logger.warning(f"Dimension mismatch for {collection_name}. Recreating...")
                 self.client.recreate_collection(
                     collection_name=collection_name,
-                    vectors_config={"size": vector_size, "distance": "Cosine"}
+                    vectors_config={"size": vector_size, "distance": "Cosine"} # Vấp ngã 3: Đảm bảo dùng Cosine
                 )
         except Exception:
             # Collection does not exist
