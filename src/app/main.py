@@ -2,7 +2,7 @@ import asyncio
 import sys
 import uuid
 import time
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Header, HTTPException
 from src.app.api.v1.search import router as search_router
 from src.app.log.logging_config import setup_logging
 from src.app.clients.elastic_client import ElasticClient
@@ -42,6 +42,17 @@ async def startup_event():
 @app.on_event("shutdown")
 async def shutdown_event():
     await app.state.elastic_client.close()
+
+@app.get("/env")
+async def get_env_info(x_api_key: str = Header(None)):
+    if x_api_key != "secret-admin-key":
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    return {
+        "app_name": settings.APP_NAME,
+        "version": settings.VERSION,
+        "elastic_url": settings.ELASTIC_URL,
+        "qdrant_url": settings.QDRANT_URL
+    }
 
 @app.get("/")
 def read_root():
