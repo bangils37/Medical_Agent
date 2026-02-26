@@ -11,7 +11,8 @@ class OpenAIEmbeddingClient:
         self._embeddings = OpenAIEmbeddings(
             openai_api_key=self.api_key,
             model="text-embedding-3-small",
-            max_retries=3
+            max_retries=3,
+            chunk_size=16  # Reduce batch size to avoid 413 error (Vấp ngã 4)
         )
         logger.info("OpenAIEmbeddingClient initialized")
 
