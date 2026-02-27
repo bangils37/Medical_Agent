@@ -29,15 +29,18 @@ class SearchService:
         )
         
         # 3. Format results
-        formatted_results = [
-            SearchResult(
-                doc_id=hit.payload.get("doc_id", "unknown"),
-                text=hit.payload.get("text", ""),
-                score=hit.score,
-                metadata=hit.payload
+        formatted_results = []
+        for hit in results:
+            payload = hit.payload or {}
+            # Ensure everything is serializable (Vấp ngã 3)
+            formatted_results.append(
+                SearchResult(
+                    doc_id=str(payload.get("doc_id", "unknown")),
+                    text=str(payload.get("text", "")),
+                    score=float(hit.score),
+                    metadata=payload
+                )
             )
-            for hit in results
-        ]
         
         return SearchResponse(
             query=req.q,
