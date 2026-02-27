@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request, Header, HTTPException
 from src.app.api.v1.search import router as search_router
 from src.app.log.logging_config import setup_logging
 from src.app.clients.elastic_client import ElasticClient
+from src.app.services.search_service import SearchService
 
 setup_logging()
 
@@ -30,6 +31,8 @@ async def add_request_id(request: Request, call_next):
 @app.on_event("startup")
 async def startup_event():
     app.state.elastic_client = ElasticClient()
+    app.state.search_service = SearchService()
+    
     # Ensure connection is established (Vấp ngã 3)
     await app.state.elastic_client.client.info()
     
