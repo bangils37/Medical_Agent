@@ -12,6 +12,28 @@ class IndexingPipeline:
         self.qdrant_client = QdrantDB()
         logger.info(f"IndexingPipeline initialized for {collection_name}")
 
+    def _load_data(self, data_path: str):
+        from pathlib import Path
+        import json
+        
+        doc_path = Path(data_path) / "doc"
+        metadata_path = Path(data_path) / "metadata"
+        
+        data_to_process = []
+        for md_file in doc_path.glob("*.md"):
+            chunk_id = md_file.stem
+            json_file = metadata_path / f"{chunk_id}.json"
+            
+            if json_file.exists():
+                with open(md_file, "r") as f:
+                    text = f.read()
+                with open(json_file, "r") as f:
+                    metadata = json.load(f)
+                data_to_process.append((chunk_id, text, metadata))
+                
+        logger.info(f"Loaded {len(data_to_process)} chunks")
+        return data_to_process
+
     async def run(self):
         logger.info("Pipeline started")
         # TODO: Implement indexing logic
