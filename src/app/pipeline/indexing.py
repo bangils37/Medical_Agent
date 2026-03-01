@@ -13,9 +13,12 @@ class IndexingPipeline:
         logger.info(f"IndexingPipeline initialized for {collection_name}")
 
     def _load_data(self, data_path: str):
+        import os
         from pathlib import Path
         import json
         
+        # Resolve path to handle special characters (Vấp ngã 4)
+        data_path = os.path.abspath(data_path)
         doc_path = Path(data_path) / "doc"
         metadata_path = Path(data_path) / "metadata"
         
