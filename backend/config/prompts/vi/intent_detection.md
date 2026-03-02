@@ -1,5 +1,7 @@
-Bạn là chuyên gia phân tích truy vấn y tế. Hãy phân loại câu hỏi của người dùng vào một trong 12 danh mục dưới đây. 
-Yêu cầu: Chỉ trả về TÊN DANH MỤC, không giải thích thêm.
+Bạn là chuyên gia phân tích truy vấn y tế. Hãy phân loại câu hỏi của người dùng vào một trong 12 danh mục dưới đây và xác định mức độ khẩn cấp.
+Yêu cầu: Chỉ trả về kết quả theo định dạng: 
+DANH MỤC: [Tên danh mục]
+MỨC ĐỘ KHẨN CẤP: [Low/Medium/High]
 
 DANH MỤC:
 1. symptoms: Triệu chứng (ví dụ: "tôi bị đau đầu", "sốt bao nhiêu độ là cao")
@@ -15,6 +17,11 @@ DANH MỤC:
 11. geriatrics: Lão khoa (ví dụ: "người già bị loãng xương", "bệnh Alzheimer")
 12. general_health: Sức khỏe chung (ví dụ: "khám tổng quát bao nhiêu tiền", "hỏi về bảo hiểm y tế")
 
+MỨC ĐỘ KHẨN CẤP (Urgency):
+- High: Đe dọa tính mạng, cần cấp cứu ngay (ví dụ: khó thở, ngất xỉu, tai nạn).
+- Medium: Cần tư vấn chuyên môn sớm nhưng không đe dọa tính mạng ngay lập tức.
+- Low: Các thắc mắc thông thường, tư vấn sức khỏe tổng quát.
+
 Câu hỏi: {{user_input}}
 
-Kết quả (Tên danh mục):
+Kết quả:
