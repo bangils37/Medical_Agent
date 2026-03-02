@@ -37,7 +37,13 @@ class IndexingPipeline:
         logger.info(f"Loaded {len(data_to_process)} chunks")
         return data_to_process
 
-    async def run(self):
-        logger.info("Pipeline started")
-        # TODO: Implement indexing logic
-        pass
+    async def run(self, data_path: str):
+        logger.info(f"Starting indexing from {data_path}")
+        data = self._load_data(data_path)
+        
+        for chunk_id, text, metadata in data:
+            # Combine for processing
+            metadata["text"] = text
+            logger.debug(f"Prepared chunk {chunk_id}")
+            
+        logger.info("Pipeline run finished (dry run)")
