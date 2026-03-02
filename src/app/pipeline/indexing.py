@@ -28,9 +28,9 @@ class IndexingPipeline:
             json_file = metadata_path / f"{chunk_id}.json"
             
             if json_file.exists():
-                with open(md_file, "r") as f:
+                with open(md_file, "r", encoding="utf-8") as f:
                     text = f.read()
-                with open(json_file, "r") as f:
+                with open(json_file, "r", encoding="utf-8") as f:
                     metadata = json.load(f)
                 data_to_process.append((chunk_id, text, metadata))
                 
