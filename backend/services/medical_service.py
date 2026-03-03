@@ -26,8 +26,7 @@ class MedicalService:
     @classmethod
     async def detect_medical_intent(cls, query: str) -> dict:
         """
-        Phân loại ý định y tế bằng LLM.
-        Trả về dictionary chứa category và độ tin cậy (nếu có).
+        Phân loại ý định y tế và mức độ khẩn cấp bằng LLM.
         """
         # Load prompt
         prompt_path = os.path.join(os.path.dirname(__file__), "..", "config", "prompts", "vi", "intent_detection.md")
@@ -36,23 +35,39 @@ class MedicalService:
                 prompt_template = f.read()
         except Exception as e:
             logger.error(f"Failed to load intent prompt: {e}")
-            return {"category": "general_health", "confidence": 0.0}
+            return {"category": "general_health", "urgency": "low"}
 
         # Format prompt
         prompt = prompt_template.replace("{{user_input}}", query)
 
-        # TODO: Triển khai gọi LLM thực tế qua LLMConfigService
-        # Hiện tại giả lập kết quả trả về từ LLM
-        logger.info(f"Calling LLM for intent detection: {query}")
+        # Giả lập kết quả từ LLM
+        # TODO: Thay thế bằng gọi LLM thực tế
+        logger.info(f"Analyzing intent & urgency for: {query}")
         
-        # Giả lập: nếu câu hỏi có từ 'thuốc' thì là 'medication', còn lại là 'general_health'
-        # Đây là bước đệm trước khi tích hợp LangChain hoàn chỉnh
-        if "thuốc" in query.lower():
-            category = "medication"
-        elif "đau" in query.lower() or "triệu chứng" in query.lower():
-            category = "symptoms"
-        else:
-            category = "general_health"
+        category = "general_health"
+        urgency = "low"
 
-        logger.info(f"LLM Intent Result: {category}")
-        return {"category": category, "confidence": 0.85}
+        if any(word in query.lower() for word in ["cấp cứu", "ngất", "khó thở", "máu"]):
+            category = "emergency"
+            urgency = "high"
+        elif "thuốc" in query.lower():
+            category = "medication"
+            urgency = "medium"
+
+        return {"category": category, "urgency": urgency}
+
+    @classmethod
+    def get_routing_action(cls, intent_data: dict) -> str:
+        """
+        Điều hướng xử lý dựa trên ý định và mức độ khẩn cấp.
+        """
+        urgency = intent_data.get("urgency", "low").lower()
+        category = intent_data.get("category", "general_health")
+
+        if urgency == "high" or category == "emergency":
+            return "emergency_alert"
+        
+        if category == "medication":
+            return "drug_info_search"
+        
+        return "general_chat"
