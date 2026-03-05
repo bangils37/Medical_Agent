@@ -1,5 +1,6 @@
 import logging
 import uuid
+import time
 from src.app.clients.openai_client import OpenAIEmbeddingClient
 from src.app.clients.qdrant_client import QdrantDB
 from src.app.config import settings
@@ -48,6 +49,9 @@ class IndexingPipeline:
         for chunk_id, text, metadata in data:
             # Combine for processing
             metadata["text"] = text
-            logger.debug(f"Prepared chunk {chunk_id}")
+            metadata["original_chunk_id"] = chunk_id
+            metadata["indexed_at"] = time.time()
+            
+            logger.debug(f"Prepared chunk {chunk_id} with full metadata")
             
         logger.info("Pipeline run finished (dry run)")
