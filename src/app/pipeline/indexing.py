@@ -1,4 +1,5 @@
 import logging
+import uuid
 from src.app.clients.openai_client import OpenAIEmbeddingClient
 from src.app.clients.qdrant_client import QdrantDB
 from src.app.config import settings
@@ -6,6 +7,8 @@ from src.app.config import settings
 logger = logging.getLogger(__name__)
 
 class IndexingPipeline:
+    UUID_NAMESPACE = uuid.UUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+    
     def __init__(self, collection_name: str = "medical_docs"):
         self.collection_name = collection_name
         self.openai_client = OpenAIEmbeddingClient()
