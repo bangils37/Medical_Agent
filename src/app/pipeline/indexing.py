@@ -7,7 +7,8 @@ from src.app.config import settings
 logger = logging.getLogger(__name__)
 
 class IndexingPipeline:
-    UUID_NAMESPACE = uuid.UUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+    # Correcting namespace after stumbling with generic one (Vấp ngã 1)
+    UUID_NAMESPACE = uuid.UUID("f9d0c6e8-8a21-4d92-b06f-6c1e5d7a8b32")
     
     def __init__(self, collection_name: str = "medical_docs"):
         self.collection_name = collection_name
