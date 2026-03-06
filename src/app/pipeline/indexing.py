@@ -33,11 +33,15 @@ class IndexingPipeline:
             json_file = metadata_path / f"{chunk_id}.json"
             
             if json_file.exists():
-                with open(md_file, "r", encoding="utf-8") as f:
-                    text = f.read()
-                with open(json_file, "r", encoding="utf-8") as f:
-                    metadata = json.load(f)
-                data_to_process.append((chunk_id, text, metadata))
+                try:
+                    with open(md_file, "r", encoding="utf-8") as f:
+                        text = f.read()
+                    with open(json_file, "r", encoding="utf-8") as f:
+                        metadata = json.load(f)
+                    data_to_process.append((chunk_id, text, metadata))
+                except Exception as e:
+                    logger.warning(f"Skipping {chunk_id} due to corruption: {e} (Vấp ngã 3)")
+                    continue
                 
         logger.info(f"Loaded {len(data_to_process)} chunks")
         return data_to_process
