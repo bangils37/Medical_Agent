@@ -1,4 +1,7 @@
+from fastapi import FastAPI
+import uvicorn
 from backend.services.tavily_service import TavilyService
+from backend.services.medical_service import MedicalService
 import os
 
 # Tạm thời để API key ở đây để test nhanh, sau này sẽ chuyển sang config/.env
@@ -15,6 +18,30 @@ async def root():
 async def health_check():
     return {"status": "healthy"}
 
+@app.post("/chat")
+async def chat(message: str):
+    """
+    Endpoint xử lý chat chính, tích hợp phân loại khẩn cấp.
+    """
+    # 1. Phân loại ý định & mức độ khẩn cấp
+    intent_data = await MedicalService.detect_medical_intent(message)
+    action = MedicalService.get_routing_action(intent_data)
+
+    # 2. Xử lý Fast-path cho cấp cứu
+    if action == "emergency_alert":
+        return {
+            "response": "CẢNH BÁO: Tình trạng của bạn có vẻ rất khẩn cấp. Vui lòng gọi ngay 115 hoặc đến cơ sở y tế gần nhất!",
+            "intent": intent_data,
+            "fast_path": True
+        }
+
+    # 3. Xử lý thông thường (giả lập)
+    return {
+        "response": f"Hệ thống đã nhận câu hỏi về {intent_data['category']}. Đang xử lý...",
+        "intent": intent_data,
+        "fast_path": False
+    }
+
 @app.get("/test-search")
 async def test_search(q: str):
     """Endpoint để test nhanh Tavily search."""
@@ -25,4 +52,4 @@ async def test_search(q: str):
     return results
 
 if __name__ == "__main__":
-    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("backend.app.app:app", host="0.0.0.0", port=8000, reload=True)
