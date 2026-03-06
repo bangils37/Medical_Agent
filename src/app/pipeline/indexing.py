@@ -8,6 +8,13 @@ from src.app.config import settings
 logger = logging.getLogger(__name__)
 
 class IndexingPipeline:
+    """
+    Handles the end-to-level indexing process:
+    - Scans files (.md and .json)
+    - Generates idempotent IDs using uuid.uuid5
+    - Embeds content using OpenAI
+    - Upserts to Qdrant
+    """
     # Correcting namespace after stumbling with generic one (Vấp ngã 1)
     UUID_NAMESPACE = uuid.UUID("f9d0c6e8-8a21-4d92-b06f-6c1e5d7a8b32")
     
