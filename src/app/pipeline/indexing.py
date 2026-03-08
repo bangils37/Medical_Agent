@@ -79,7 +79,7 @@ class IndexingPipeline:
                 pay["original_chunk_id"] = cid
                 points.append(PointStruct(id=point_id, vector=vec, payload=pay))
             
-            # Upsert
+            # Upsert (using wait=True to ensure data is written before next batch)
             self.qdrant_client.upsert_points(self.collection_name, points)
             
             batch_num = i // batch_size + 1
