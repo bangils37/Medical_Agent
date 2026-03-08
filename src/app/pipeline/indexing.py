@@ -81,6 +81,9 @@ class IndexingPipeline:
             
             # Upsert
             self.qdrant_client.upsert_points(self.collection_name, points)
-            logger.info(f"Indexed batch {i//batch_size + 1}")
             
-        logger.info(f"Successfully indexed {total} chunks")
+            batch_num = i // batch_size + 1
+            total_batches = (total + batch_size - 1) // batch_size
+            logger.info(f"Progress: Batch {batch_num}/{total_batches} ({i + len(batch)}/{total} chunks)")
+            
+        logger.info(f"Successfully indexed {total} chunks into '{self.collection_name}'")
