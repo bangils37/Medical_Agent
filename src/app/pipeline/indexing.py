@@ -53,16 +53,34 @@ class IndexingPipeline:
         logger.info(f"Loaded {len(data_to_process)} chunks")
         return data_to_process
 
-    async def run(self, data_path: str):
-        logger.info(f"Starting indexing from {data_path}")
-        data = self._load_data(data_path)
+    async def run(self, data_path: str, batch_size: int = 32):
+        from qdrant_client.models import PointStruct
+        logger.info(f"Starting indexing from {data_path} (batch_size={batch_size})")
         
-        for chunk_id, text, metadata in data:
-            # Combine for processing
-            metadata["text"] = text
-            metadata["original_chunk_id"] = chunk_id
-            metadata["indexed_at"] = time.time()
+        data = self._load_data(data_path)
+        if not data:
+            logger.warning("No data found to index")
+            return
+
+        total = len(data)
+        for i in range(0, total, batch_size):
+            batch = data[i:i + batch_size]
             
-            logger.debug(f"Prepared chunk {chunk_id} with full metadata")
+            chunk_ids = [item[0] for item in batch]
+            texts = [item[1] for item in batch]
+            payloads = [item[2] for item in batch]
             
-        logger.info("Pipeline run finished (dry run)")
+            # Embed batch
+            vectors = await self.openai_client.embed_texts(texts)
+            
+            points = []
+            for cid, vec, pay in zip(chunk_ids, vectors, payloads):
+                point_id = str(uuid.uuid5(self.UUID_NAMESPACE, cid))
+                pay["original_chunk_id"] = cid
+                points.append(PointStruct(id=point_id, vector=vec, payload=pay))
+            
+            # Upsert
+            self.qdrant_client.upsert_points(self.collection_name, points)
+            logger.info(f"Indexed batch {i//batch_size + 1}")
+            
+        logger.info(f"Successfully indexed {total} chunks")
