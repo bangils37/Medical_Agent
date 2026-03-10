@@ -57,6 +57,9 @@ class IndexingPipeline:
         from qdrant_client.models import PointStruct
         logger.info(f"Starting indexing from {data_path} (batch_size={batch_size})")
         
+        # Ensure collection exists
+        self.qdrant_client.create_collection(self.collection_name)
+        
         data = self._load_data(data_path)
         if not data:
             logger.warning("No data found to index")
