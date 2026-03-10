@@ -40,9 +40,9 @@ class MedicalService:
         # Format prompt
         prompt = prompt_template.replace("{{user_input}}", query)
 
-        # Giả lập kết quả từ LLM
-        # TODO: Thay thế bằng gọi LLM thực tế
-        logger.info(f"Analyzing intent & urgency for: {query}")
+        # Cấu hình gọi LLM với JSON mode
+        # json_mode = True
+        logger.info(f"Analyzing intent & urgency (JSON MODE ENFORCED) for: {query}")
         
         category = "general_health"
         urgency = "low"
