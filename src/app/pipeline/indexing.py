@@ -94,6 +94,11 @@ class IndexingPipeline:
 
 if __name__ == "__main__":
     import asyncio
+    import argparse
+    
+    parser = argparse.ArgumentParser(description="Run the indexing pipeline")
+    parser.add_argument("--path", type=str, default="data/chunks", help="Path to data directory")
+    args = parser.parse_args()
+    
     pipeline = IndexingPipeline()
-    # Default data path for now
-    asyncio.run(pipeline.run("data/chunks"))
+    asyncio.run(pipeline.run(args.path))
