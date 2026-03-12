@@ -91,3 +91,9 @@ class IndexingPipeline:
             logger.info(f"Progress: Batch {batch_num}/{total_batches} ({i + len(batch)}/{total} chunks)")
             
         logger.info(f"Successfully indexed {total} chunks into '{self.collection_name}'")
+
+if __name__ == "__main__":
+    import asyncio
+    pipeline = IndexingPipeline()
+    # Default data path for now
+    asyncio.run(pipeline.run("data/chunks"))
