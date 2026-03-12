@@ -25,3 +25,8 @@ docker run -d --name elasticsearch -p 9200:9200 -e "discovery.type=single-node" 
 pip install -r requirements.txt
 python src/app/main.py
 ```
+
+### 3. Index data
+```bash
+python -m src.app.pipeline.indexing --path /path/to/your/data
+```
