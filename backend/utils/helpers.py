@@ -1,34 +1,21 @@
-import asyncio
+import re
+import json
 import logging
-import functools
-from typing import Callable, Any
 
 logger = logging.getLogger(__name__)
 
-def retry_with_backoff(retries: int = 3, backoff_in_seconds: float = 1.0):
+def extract_json(text: str) -> dict:
     """
-    Decorator thực hiện retry với exponential backoff.
-    Giải quyết vấn đề Rate Limit (Vấp ngã 2).
+    Trích xuất JSON từ một chuỗi văn bản bằng Regex.
+    Vấp ngã 1: Regex này hơi thô sơ, có thể lỗi nếu có nhiều khối ngoặc nhọn.
     """
-    def decorator(func: Callable):
-        @functools.wraps(func)
-        async def wrapper(*args, **kwargs):
-            x = 0
-            while True:
-                try:
-                    return await func(*args, **kwargs)
-                except Exception as e:
-                    # Kiểm tra xem có phải lỗi rate limit (429) không
-                    # Hoặc các lỗi mạng tạm thời khác
-                    if x == retries:
-                        logger.error(f"Failed after {retries} retries: {e}")
-                        raise
-                    
-                    sleep_time = (backoff_in_seconds * (2 ** x))
-                    logger.warning(f"Retry {x+1}/{retries} after {sleep_time}s due to error: {e}")
-                    await asyncio.sleep(sleep_time)
-                    x += 1
-        return wrapper
-    return decorator
-
-# TODO: Di chuyển các helper khác vào đây
+    try:
+        # Tìm khối bắt đầu bằng { và kết thúc bằng }
+        match = re.search(r'\{.*\}', text, re.DOTALL)
+        if match:
+            json_str = match.group(0)
+            return json.loads(json_str)
+        return {}
+    except Exception as e:
+        logger.error(f"Failed to extract JSON: {e}")
+        return {}

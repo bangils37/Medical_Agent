@@ -18,6 +18,8 @@ MEDICAL_KEYWORDS = [
     "liều lượng", "tác dụng phụ", "lưu ý", "chế độ ăn", "đường huyết", "loãng xương"
 ]
 
+from backend.utils.helpers import extract_json
+
 class MedicalService:
     """
     Service xử lý các tác vụ liên quan đến y tế.
@@ -41,20 +43,20 @@ class MedicalService:
         prompt = prompt_template.replace("{{user_input}}", query)
 
         # Cấu hình gọi LLM với JSON mode
-        # json_mode = True
         logger.info(f"Analyzing intent & urgency (JSON MODE ENFORCED) for: {query}")
         
-        category = "general_health"
-        urgency = "low"
+        # Giả lập phản hồi thô từ LLM (đôi khi có rác văn bản)
+        llm_raw_response = 'Dưới đây là kết quả phân loại: {"category": "symptoms", "urgency": "low", "is_emergency": false, "reason": "Người dùng hỏi về triệu chứng"}'
+        
+        # Thử trích xuất JSON bằng Regex (Vấp ngã 1)
+        # TODO: Cần kiểm tra kỹ vì thỉnh thoảng LLM trả về JSON lỗi hoặc có text dư thừa
+        intent_data = extract_json(llm_raw_response)
+        
+        if not intent_data:
+            logger.warning("JSON extraction failed, falling back to default")
+            return {"category": "general_health", "urgency": "low"}
 
-        if any(word in query.lower() for word in ["cấp cứu", "ngất", "khó thở", "máu"]):
-            category = "emergency"
-            urgency = "high"
-        elif "thuốc" in query.lower():
-            category = "medication"
-            urgency = "medium"
-
-        return {"category": category, "urgency": urgency}
+        return intent_data
 
     @classmethod
     def get_routing_action(cls, intent_data: dict) -> str:
