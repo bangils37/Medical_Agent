@@ -6,16 +6,24 @@ logger = logging.getLogger(__name__)
 
 def extract_json(text: str) -> dict:
     """
-    Trích xuất JSON từ một chuỗi văn bản bằng Regex.
-    Vấp ngã 1: Regex này hơi thô sơ, có thể lỗi nếu có nhiều khối ngoặc nhọn.
+    Trích xuất JSON từ một chuỗi văn bản một cách mạnh mẽ hơn.
+    Xử lý cả trường hợp LLM trả về markdown code blocks ```json ... ```
     """
     try:
-        # Tìm khối bắt đầu bằng { và kết thúc bằng }
-        match = re.search(r'\{.*\}', text, re.DOTALL)
-        if match:
-            json_str = match.group(0)
+        # 1. Thử xóa markdown blocks nếu có
+        clean_text = re.sub(r'```json\s*|\s*```', '', text).strip()
+        
+        # 2. Tìm khối JSON đầu tiên và cuối cùng
+        # Tìm dấu { đầu tiên và } cuối cùng
+        start = clean_text.find('{')
+        end = clean_text.rfind('}')
+        
+        if start != -1 and end != -1:
+            json_str = clean_text[start:end+1]
             return json.loads(json_str)
-        return {}
+            
+        # 3. Fallback: Nếu không tìm thấy {}, thử parse toàn bộ (đề phòng)
+        return json.loads(clean_text)
     except Exception as e:
-        logger.error(f"Failed to extract JSON: {e}")
+        logger.error(f"Robust JSON extraction failed. Input: {text[:100]}... Error: {e}")
         return {}
