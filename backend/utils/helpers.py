@@ -27,3 +27,20 @@ def extract_json(text: str) -> dict:
     except Exception as e:
         logger.error(f"Robust JSON extraction failed. Input: {text[:100]}... Error: {e}")
         return {}
+
+def safe_parse_json(text: str, default: dict = None) -> dict:
+    """
+    Parse JSON an toàn, trả về giá trị mặc định nếu lỗi.
+    """
+    if default is None:
+        default = {}
+    try:
+        return json.loads(text)
+    except:
+        return default
+
+def format_json_log(data: dict) -> str:
+    """
+    Định dạng JSON để ghi log cho đẹp.
+    """
+    return json.dumps(data, indent=2, ensure_ascii=False)
