@@ -59,6 +59,7 @@ class IndexingPipeline:
 
     async def run(self, data_path: str, batch_size: int = 32):
         from qdrant_client.models import PointStruct
+        start_time = time.time()
         logger.info(f"Starting indexing from {data_path} (batch_size={batch_size})")
         
         # Ensure collection exists
@@ -94,7 +95,8 @@ class IndexingPipeline:
             total_batches = math.ceil(total / batch_size)
             logger.info(f"Progress: Batch {batch_num}/{total_batches} ({i + len(batch)}/{total} chunks)")
             
-        logger.info(f"Successfully indexed {total} chunks into '{self.collection_name}'")
+        elapsed = time.time() - start_time
+        logger.info(f"Successfully indexed {total} chunks into '{self.collection_name}' (took {elapsed:.2f}s)")
 
 if __name__ == "__main__":
     import asyncio
