@@ -34,6 +34,10 @@ class IndexingPipeline:
         doc_path = Path(data_path) / "doc"
         metadata_path = Path(data_path) / "metadata"
         
+        if not doc_path.exists() or not metadata_path.exists():
+            logger.warning(f"Data directories missing in {data_path}")
+            return []
+        
         data_to_process = []
         for md_file in doc_path.glob("*.md"):
             chunk_id = md_file.stem
