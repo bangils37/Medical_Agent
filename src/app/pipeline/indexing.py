@@ -96,7 +96,7 @@ class IndexingPipeline:
             logger.info(f"Progress: Batch {batch_num}/{total_batches} ({i + len(batch)}/{total} chunks)")
             
         elapsed = time.time() - start_time
-        logger.info(f"Successfully indexed {total} chunks into '{self.collection_name}' (took {elapsed:.2f}s)")
+        logger.info(f"Indexing complete. Total chunks: {total}. Collection: '{self.collection_name}'. Elapsed: {elapsed:.2f}s")
 
 if __name__ == "__main__":
     import asyncio
