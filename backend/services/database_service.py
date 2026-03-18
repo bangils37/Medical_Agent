@@ -26,3 +26,36 @@ class Consultation(Base):
 
 def init_db():
     Base.metadata.create_all(bind=engine)
+
+def log_consultation(user_id: str, query: str, response: str, intent_data: dict):
+    """
+    Lưu vết cuộc tư vấn vào database.
+    """
+    db = SessionLocal()
+    try:
+        consultation = Consultation(
+            user_id=user_id,
+            query=query,
+            response=response,
+            intent_category=intent_data.get("category"),
+            urgency_level=intent_data.get("urgency")
+        )
+        db.add(consultation)
+        db.commit()
+        db.refresh(consultation)
+        return consultation.id
+    except Exception as e:
+        print(f"Error logging consultation: {e}")
+        db.rollback()
+    finally:
+        db.close()
+
+def get_history(user_id: str, limit: int = 10):
+    """
+    Lấy lịch sử tư vấn của người dùng.
+    """
+    db = SessionLocal()
+    try:
+        return db.query(Consultation).filter(Consultation.user_id == user_id).order_by(Consultation.created_at.desc()).limit(limit).all()
+    finally:
+        db.close()
