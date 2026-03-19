@@ -10,22 +10,31 @@ logger = logging.getLogger(__name__)
 
 class SearchService:
     def __init__(self):
+        from src.app.clients.elastic_client import ElasticClient
         self.openai_client = OpenAIEmbeddingClient()
         self.qdrant_client = QdrantDB()
-        logger.info("SearchService integrated with OpenAI and Qdrant")
+        self.elastic_client = ElasticClient()
+        logger.info("SearchService initialized with Hybrid Search support (ES + Qdrant)")
 
     async def search(self, req: SearchRequest) -> SearchResponse:
         start_time = time.time()
         
-        # 1. Embed query
+        # 1. Embed query for Qdrant
         query_vector = await self.openai_client.embed_query(req.q)
         
-        # 2. Vector search in Qdrant
-        # We assume a collection 'medical_docs' for now
-        results = self.qdrant_client.client.search(
+        # 2. Parallel Search (Planned for next commit)
+        # Vector Search
+        v_results = self.qdrant_client.client.search(
             collection_name="medical_docs",
             query_vector=query_vector,
             limit=req.k
+        )
+        
+        # Keyword Search (ES)
+        k_results = await self.elastic_client.search(
+            index="medical_docs",
+            query={"match": {"text": req.q}},
+            size=req.k
         )
         
         # 3. Format results
