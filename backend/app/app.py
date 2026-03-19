@@ -2,7 +2,11 @@ from fastapi import FastAPI
 import uvicorn
 from backend.services.tavily_service import TavilyService
 from backend.services.medical_service import MedicalService
+from backend.services.database_service import log_consultation, init_db
 import os
+
+# Initialize database
+init_db()
 
 # Tạm thời để API key ở đây để test nhanh, sau này sẽ chuyển sang config/.env
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "tvly-placeholder-key")
@@ -36,8 +40,18 @@ async def chat(message: str):
         }
 
     # 3. Xử lý thông thường (giả lập)
+    response_text = f"Hệ thống đã nhận câu hỏi về {intent_data['category']}. Đang xử lý..."
+    
+    # 4. Lưu log vào database
+    log_consultation(
+        user_id="anonymous_user", # TODO: Lấy từ auth
+        query=message,
+        response=response_text,
+        intent_data=intent_data
+    )
+
     return {
-        "response": f"Hệ thống đã nhận câu hỏi về {intent_data['category']}. Đang xử lý...",
+        "response": response_text,
         "intent": intent_data,
         "fast_path": False
     }
