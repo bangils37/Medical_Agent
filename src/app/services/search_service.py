@@ -1,5 +1,6 @@
 import logging
 import time
+import asyncio
 from typing import List
 from src.app.schemas.search_schema import SearchRequest, SearchResponse, SearchResult
 from src.app.clients.openai_client import OpenAIEmbeddingClient
@@ -19,25 +20,26 @@ class SearchService:
     async def search(self, req: SearchRequest) -> SearchResponse:
         start_time = time.time()
         
-        # 1. Embed query for Qdrant
-        query_vector = await self.openai_client.embed_query(req.q)
-        
-        # 2. Parallel Search (Planned for next commit)
-        # Vector Search
-        v_results = self.qdrant_client.client.search(
-            collection_name="medical_docs",
-            query_vector=query_vector,
-            limit=req.k
-        )
-        
-        # Keyword Search (ES)
-        k_results = await self.elastic_client.search(
+        # 2. Parallel Search
+        async def vector_search():
+            query_vector = await self.openai_client.embed_query(req.q)
+            return self.qdrant_client.client.search(
+                collection_name="medical_docs",
+                query_vector=query_vector,
+                limit=req.k
+            )
+
+        v_task = vector_search()
+        k_task = self.elastic_client.search(
             index="medical_docs",
             query={"match": {"text": req.q}},
             size=req.k
         )
         
-        # 3. Format results
+        v_results, k_results = await asyncio.gather(v_task, k_task)
+        
+        # 3. Format results (Temporary merging logic)
+        results = v_results + k_results["hits"]["hits"]
         formatted_results = []
         for hit in results:
             payload = hit.payload or {}
