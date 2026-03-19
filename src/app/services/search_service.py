@@ -36,7 +36,16 @@ class SearchService:
             size=req.k
         )
         
-        v_results, k_results = await asyncio.gather(v_task, k_task)
+        try:
+            # Added timeout to avoid hanging (Vấp ngã 2)
+            v_results, k_results = await asyncio.gather(
+                asyncio.wait_for(v_task, timeout=5.0),
+                asyncio.wait_for(k_task, timeout=3.0)
+            )
+        except asyncio.TimeoutError as e:
+            logger.error(f"Search timeout: {e}")
+            # Fallback or partial results logic here
+            v_results, k_results = [], {"hits": {"hits": []}}
         
         # 3. Format results (Temporary merging logic)
         results = v_results + k_results["hits"]["hits"]
