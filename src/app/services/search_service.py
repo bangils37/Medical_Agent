@@ -18,6 +18,12 @@ class SearchService:
         logger.info("SearchService initialized with Hybrid Search support (ES + Qdrant)")
 
     async def search(self, req: SearchRequest) -> SearchResponse:
+        """
+        Hybrid search implementation:
+        1. Executes Vector Search (Qdrant) and Keyword Search (ES) in parallel.
+        2. Merges results based on shared doc_id.
+        3. Sorts by a combined score.
+        """
         start_time = time.time()
         
         # 2. Parallel Search
