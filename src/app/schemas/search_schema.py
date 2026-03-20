@@ -9,7 +9,9 @@ class SearchResult(BaseModel):
     doc_id: str
     text: str
     score: float
-    metadata: Optional[Dict[str, Any]] = None
+    bm25_score: Optional[float] = None
+    vector_sim: Optional[float] = None
+    metadata: Dict[str, Any] = {}
 
 class SearchResponse(BaseModel):
     query: str

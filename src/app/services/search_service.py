@@ -47,23 +47,41 @@ class SearchService:
             # Fallback or partial results logic here
             v_results, k_results = [], {"hits": {"hits": []}}
         
-        # 3. Format results (Temporary merging logic)
-        results = v_results + k_results["hits"]["hits"]
-        formatted_results = []
-        for hit in results:
-            payload = hit.payload or {}
-            # Ensure everything is serializable (Vấp ngã 3)
-            formatted_results.append(
-                SearchResult(
-                    doc_id=str(payload.get("doc_id", "unknown")),
-                    text=str(payload.get("text", "")),
-                    score=float(hit.score),
-                    metadata=payload
-                )
+        # 3. Format & Merge results
+        final_hits = {}
+        
+        # Process Vector results
+        for hit in v_results:
+            doc_id = hit.payload.get("doc_id", str(hit.id))
+            final_hits[doc_id] = SearchResult(
+                doc_id=doc_id,
+                text=hit.payload.get("text", ""),
+                score=float(hit.score), # Use vector score as base
+                vector_sim=float(hit.score),
+                metadata=hit.payload
             )
+            
+        # Process ES results (BM25)
+        for hit in k_results["hits"]["hits"]:
+            doc_id = hit["_source"].get("doc_id", hit["_id"])
+            if doc_id in final_hits:
+                # Simple boost if found in both
+                final_hits[doc_id].score += float(hit["_score"])
+                final_hits[doc_id].bm25_score = float(hit["_score"])
+            else:
+                final_hits[doc_id] = SearchResult(
+                    doc_id=doc_id,
+                    text=hit["_source"].get("text", ""),
+                    score=float(hit["_score"]),
+                    bm25_score=float(hit["_score"]),
+                    metadata=hit["_source"]
+                )
+        
+        # Sort by final score
+        sorted_results = sorted(final_hits.values(), key=lambda x: x.score, reverse=True)[:req.k]
         
         return SearchResponse(
             query=req.q,
-            results=formatted_results,
-            total=len(formatted_results)
+            results=sorted_results,
+            total=len(sorted_results)
         )
