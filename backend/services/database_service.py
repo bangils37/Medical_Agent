@@ -2,7 +2,10 @@ from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime, f
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 import os
+import logging
 from datetime import datetime
+
+logger = logging.getLogger(__name__)
 
 DATABASE_URL = "sqlite:///./medical_agent.db"
 
@@ -30,6 +33,7 @@ def init_db():
 def log_consultation(user_id: str, query: str, response: str, intent_data: dict):
     """
     Lưu vết cuộc tư vấn vào database.
+    Sửa lỗi (Vấp ngã 2): Đảm bảo đóng session ngay cả khi có lỗi xảy ra.
     """
     db = SessionLocal()
     try:
@@ -43,12 +47,13 @@ def log_consultation(user_id: str, query: str, response: str, intent_data: dict)
         db.add(consultation)
         db.commit()
         db.refresh(consultation)
+        logger.info(f"Logged consultation {consultation.id}")
         return consultation.id
     except Exception as e:
-        print(f"Error logging consultation: {e}")
+        logger.error(f"Error logging consultation: {e}")
         db.rollback()
     finally:
-        db.close()
+        db.close() # Quan trọng để tránh leak connection
 
 def get_history(user_id: str, limit: int = 10):
     """
