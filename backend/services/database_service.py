@@ -9,7 +9,14 @@ logger = logging.getLogger(__name__)
 
 DATABASE_URL = "sqlite:///./medical_agent.db"
 
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+# Tăng giới hạn pool và timeout để xử lý quá tải (Vấp ngã 2)
+engine = create_engine(
+    DATABASE_URL, 
+    connect_args={"check_same_thread": False},
+    pool_size=20,
+    max_overflow=10,
+    pool_timeout=30
+)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
