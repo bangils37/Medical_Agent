@@ -59,11 +59,17 @@ class SearchService:
         # Process Vector results
         for hit in v_results:
             doc_id = hit.payload.get("doc_id", str(hit.id))
+            provenance = {
+                "source": hit.payload.get("source"),
+                "url": hit.payload.get("url"),
+                "author": hit.payload.get("author")
+            }
             final_hits[doc_id] = SearchResult(
                 doc_id=doc_id,
                 text=hit.payload.get("text", ""),
-                score=float(hit.score), # Use vector score as base
+                score=float(hit.score),
                 vector_sim=float(hit.score),
+                provenance={k: v for k, v in provenance.items() if v},
                 metadata=hit.payload
             )
             

@@ -11,6 +11,7 @@ class SearchResult(BaseModel):
     score: float
     bm25_score: Optional[float] = None
     vector_sim: Optional[float] = None
+    provenance: Dict[str, Any] = {}
     metadata: Dict[str, Any] = {}
 
 class SearchResponse(BaseModel):
