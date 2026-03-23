@@ -75,7 +75,13 @@ class SearchService:
             
         # Process ES results (BM25)
         for hit in k_results["hits"]["hits"]:
-            doc_id = hit["_source"].get("doc_id", hit["_id"])
+            source = hit["_source"]
+            doc_id = source.get("doc_id", hit["_id"])
+            provenance = {
+                "source": source.get("source"),
+                "url": source.get("url"),
+                "author": source.get("author")
+            }
             if doc_id in final_hits:
                 # Simple boost if found in both
                 final_hits[doc_id].score += float(hit["_score"])
@@ -83,10 +89,11 @@ class SearchService:
             else:
                 final_hits[doc_id] = SearchResult(
                     doc_id=doc_id,
-                    text=hit["_source"].get("text", ""),
+                    text=source.get("text", ""),
                     score=float(hit["_score"]),
                     bm25_score=float(hit["_score"]),
-                    metadata=hit["_source"]
+                    provenance={k: v for k, v in provenance.items() if v},
+                    metadata=source
                 )
         
         # Sort by final score
