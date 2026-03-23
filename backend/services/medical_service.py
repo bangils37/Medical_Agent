@@ -73,3 +73,17 @@ class MedicalService:
             return "drug_info_search"
         
         return "general_chat"
+
+    @classmethod
+    def _get_medical_disclaimer(cls, category: str) -> str:
+        """
+        Tạo tuyên bố miễn trừ trách nhiệm y tế dựa vào danh mục.
+        """
+        # Tuyên bố miễn trừ cơ bản cho tất cả các danh mục
+        # TODO: Cần chuyển sang config hoặc i18n sau
+        basic_disclaimer = """
+<div class="medical-disclaimer">
+<p><b>Lưu ý quan trọng:</b> Thông tin được cung cấp chỉ mang tính chất tham khảo, không thay thế cho tư vấn y tế chuyên nghiệp. Vui lòng tham khảo ý kiến bác sĩ hoặc chuyên gia y tế có trình độ trước khi thực hiện bất kỳ hành động nào dựa trên thông tin này.</p>
+</div>
+"""
+        return basic_disclaimer
