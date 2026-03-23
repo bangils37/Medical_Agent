@@ -58,11 +58,11 @@ class SearchService:
         
         # Process Vector results
         for hit in v_results:
-            doc_id = hit.payload.get("doc_id", str(hit.id))
+            doc_id = hit.payload.get("doc_id") or str(hit.id)
             provenance = {
-                "source": hit.payload.get("source"),
-                "url": hit.payload.get("url"),
-                "author": hit.payload.get("author")
+                "source": hit.payload.get("source", "N/A"),
+                "url": hit.payload.get("url", ""),
+                "author": hit.payload.get("author", "Unknown")
             }
             final_hits[doc_id] = SearchResult(
                 doc_id=doc_id,
@@ -76,11 +76,11 @@ class SearchService:
         # Process ES results (BM25)
         for hit in k_results["hits"]["hits"]:
             source = hit["_source"]
-            doc_id = source.get("doc_id", hit["_id"])
+            doc_id = source.get("doc_id") or hit["_id"]
             provenance = {
-                "source": source.get("source"),
-                "url": source.get("url"),
-                "author": source.get("author")
+                "source": source.get("source", "N/A"),
+                "url": source.get("url", ""),
+                "author": source.get("author", "Unknown")
             }
             if doc_id in final_hits:
                 # Simple boost if found in both
