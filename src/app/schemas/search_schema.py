@@ -10,9 +10,9 @@ class SearchResult(BaseModel):
     text: str
     score: float
     bm25_score: Optional[float] = None
-    vector_sim: Optional[float] = None
-    provenance: Dict[str, Any] = {}
-    metadata: Dict[str, Any] = {}
+    vector_sim: Optional[float] = Field(None, description="Vector similarity score")
+    provenance: Dict[str, Any] = Field({}, description="Source information (source, url, author, etc.)")
+    metadata: Dict[str, Any] = Field({}, description="Raw metadata from the document")
 
 class SearchResponse(BaseModel):
     query: str
