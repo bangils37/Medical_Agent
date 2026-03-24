@@ -40,7 +40,8 @@ async def chat(message: str):
         }
 
     # 3. Xử lý thông thường (giả lập)
-    response_text = f"Hệ thống đã nhận câu hỏi về {intent_data['category']}. Đang xử lý..."
+    disclaimer = MedicalService._get_medical_disclaimer(intent_data.get('category', 'general_health'))
+    response_text = f"Hệ thống đã nhận câu hỏi về {intent_data.get('category', 'general_health')}. Đang xử lý...\n\n{disclaimer}"
     
     # 4. Lưu log vào database
     log_consultation(
