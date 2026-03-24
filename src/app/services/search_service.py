@@ -62,7 +62,8 @@ class SearchService:
             provenance = {
                 "source": hit.payload.get("source", "N/A"),
                 "url": hit.payload.get("url", ""),
-                "author": hit.payload.get("author", "Unknown")
+                "author": hit.payload.get("author", "Unknown"),
+                "updated_at": hit.payload.get("updated_at")
             }
             final_hits[doc_id] = SearchResult(
                 doc_id=doc_id,
@@ -80,7 +81,8 @@ class SearchService:
             provenance = {
                 "source": source.get("source", "N/A"),
                 "url": source.get("url", ""),
-                "author": source.get("author", "Unknown")
+                "author": source.get("author", "Unknown"),
+                "updated_at": source.get("updated_at")
             }
             if doc_id in final_hits:
                 # Simple boost if found in both
