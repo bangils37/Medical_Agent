@@ -40,8 +40,10 @@ async def chat(message: str):
         }
 
     # 3. Xử lý thông thường (giả lập)
+    # FIX: Đảm bảo disclaimer luôn được nối vào cuối, không để LLM tự sinh/sửa text này
+    llm_response = f"Hệ thống đã nhận câu hỏi về {intent_data.get('category', 'general_health')}. Đang xử lý..."
     disclaimer = MedicalService._get_medical_disclaimer(intent_data.get('category', 'general_health'))
-    response_text = f"Hệ thống đã nhận câu hỏi về {intent_data.get('category', 'general_health')}. Đang xử lý...\n\n{disclaimer}"
+    response_text = f"{llm_response}\n\n{disclaimer}"
     
     # 4. Lưu log vào database
     log_consultation(
