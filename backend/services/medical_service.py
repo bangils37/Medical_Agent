@@ -86,4 +86,19 @@ class MedicalService:
 <p><b>Lưu ý quan trọng:</b> Thông tin được cung cấp chỉ mang tính chất tham khảo, không thay thế cho tư vấn y tế chuyên nghiệp. Vui lòng tham khảo ý kiến bác sĩ hoặc chuyên gia y tế có trình độ trước khi thực hiện bất kỳ hành động nào dựa trên thông tin này.</p>
 </div>
 """
+        # Hỗ trợ nhiều phiên bản disclaimer tùy theo mức độ nhạy cảm của danh mục
+        if category in ["emergency", "symptoms"]:
+            return f"""
+<div class="medical-disclaimer urgent">
+<p><b>⚠️ Chú ý:</b> Nếu bạn đang gặp tình trạng y tế khẩn cấp, hãy gọi ngay số cấp cứu (115) hoặc đến cơ sở y tế gần nhất.</p>
+{basic_disclaimer}
+</div>
+"""
+        elif category in ["medications", "diseases"]:
+            return f"""
+<div class="medical-disclaimer">
+<p><b>⚠️ Chú ý:</b> Thông tin về thuốc và bệnh lý chỉ mang tính chất tham khảo. Không tự ý sử dụng thuốc hoặc thay đổi liều lượng mà không có chỉ định của bác sĩ.</p>
+{basic_disclaimer}
+</div>
+"""
         return basic_disclaimer
