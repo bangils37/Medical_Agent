@@ -50,25 +50,30 @@ class SearchService:
             )
         except asyncio.TimeoutError as e:
             logger.error(f"Search timeout: {e}")
-            # Fallback or partial results logic here
             v_results, k_results = [], {"hits": {"hits": []}}
+
+        # 3. Normalization & Merging (Vấp ngã 1)
+        max_v = max([hit.score for hit in v_results]) if v_results else 1.0
+        max_k = max([hit["_score"] for hit in k_results["hits"]["hits"]]) if k_results["hits"]["hits"] else 1.0
         
-        # 3. Format & Merge results
         final_hits = {}
         
         # Process Vector results
         for hit in v_results:
             doc_id = hit.payload.get("doc_id") or str(hit.id)
+            norm_v = hit.score / max_v
+            
             provenance = {
                 "source": hit.payload.get("source", "N/A"),
                 "url": hit.payload.get("url", ""),
                 "author": hit.payload.get("author", "Unknown"),
                 "updated_at": hit.payload.get("updated_at")
             }
+            
             final_hits[doc_id] = SearchResult(
                 doc_id=doc_id,
                 text=hit.payload.get("text", ""),
-                score=float(hit.score),
+                score=norm_v,
                 vector_sim=float(hit.score),
                 provenance={k: v for k, v in provenance.items() if v},
                 metadata=hit.payload
@@ -78,21 +83,22 @@ class SearchService:
         for hit in k_results["hits"]["hits"]:
             source = hit["_source"]
             doc_id = source.get("doc_id") or hit["_id"]
-            provenance = {
-                "source": source.get("source", "N/A"),
-                "url": source.get("url", ""),
-                "author": source.get("author", "Unknown"),
-                "updated_at": source.get("updated_at")
-            }
+            norm_k = hit["_score"] / max_k
+            
             if doc_id in final_hits:
-                # Simple boost if found in both
-                final_hits[doc_id].score += float(hit["_score"])
+                final_hits[doc_id].score = (final_hits[doc_id].score + norm_k) / 2
                 final_hits[doc_id].bm25_score = float(hit["_score"])
             else:
+                provenance = {
+                    "source": source.get("source", "N/A"),
+                    "url": source.get("url", ""),
+                    "author": source.get("author", "Unknown"),
+                    "updated_at": source.get("updated_at")
+                }
                 final_hits[doc_id] = SearchResult(
                     doc_id=doc_id,
                     text=source.get("text", ""),
-                    score=float(hit["_score"]),
+                    score=norm_k,
                     bm25_score=float(hit["_score"]),
                     provenance={k: v for k, v in provenance.items() if v},
                     metadata=source
