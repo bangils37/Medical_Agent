@@ -1,11 +1,12 @@
 from typing import List, Optional, Dict, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 class SearchRequest(BaseModel):
     q: str = Field(..., description="The search query")
     k: int = Field(default=10, description="Number of results")
 
 class SearchResult(BaseModel):
+    model_config = ConfigDict(extra="ignore") # Vấp ngã 3
     doc_id: str
     text: str
     score: float
