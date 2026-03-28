@@ -24,6 +24,10 @@ class SearchService:
         2. Merges results based on shared doc_id.
         3. Sorts by a combined score.
         """
+        if not req.q or not req.q.strip():
+            logger.warning("Received empty query string (Vấp ngã 4)")
+            return SearchResponse(query=req.q, results=[], total=0)
+            
         start_time = time.time()
         
         # 2. Parallel Search
