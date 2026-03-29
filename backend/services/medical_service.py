@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -102,3 +103,13 @@ class MedicalService:
 </div>
 """
         return basic_disclaimer
+
+    @classmethod
+    def _add_basic_html_formatting(cls, text: str) -> str:
+        """
+        Tạo định dạng HTML cơ bản cho văn bản thô.
+        """
+        # TODO: Cải thiện regex để xử lý list và bold
+        paragraphs = text.split('\n\n')
+        formatted_paragraphs = [f"<p>{p.strip()}</p>" for p in paragraphs if p.strip()]
+        return "\n".join(formatted_paragraphs)
