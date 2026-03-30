@@ -36,14 +36,14 @@ class SearchService:
             return self.qdrant_client.client.search(
                 collection_name="medical_docs",
                 query_vector=query_vector,
-                limit=req.k
+                limit=req.k * 2 # Fetch more for better merging
             )
 
         v_task = vector_search()
         k_task = self.elastic_client.search(
             index="medical_docs",
             query={"match": {"text": req.q}},
-            size=req.k
+            size=req.k * 2 # Fetch more for better merging
         )
         
         try:
