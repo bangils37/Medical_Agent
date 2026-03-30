@@ -113,6 +113,9 @@ class SearchService:
         # Sort by final score
         sorted_results = sorted(final_hits.values(), key=lambda x: x.score, reverse=True)[:req.k]
         
+        processing_time_ms = int((time.time() - start_time) * 1000)
+        logger.info(f"Search took {processing_time_ms}ms")
+        
         return SearchResponse(
             query=req.q,
             results=sorted_results,
