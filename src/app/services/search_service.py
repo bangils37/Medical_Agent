@@ -119,5 +119,6 @@ class SearchService:
         return SearchResponse(
             query=req.q,
             results=sorted_results,
-            total=len(sorted_results)
+            total=len(sorted_results),
+            meta={"processing_time_ms": processing_time_ms}
         )

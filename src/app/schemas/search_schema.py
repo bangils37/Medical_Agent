@@ -19,3 +19,4 @@ class SearchResponse(BaseModel):
     query: str
     results: List[SearchResult]
     total: int
+    meta: Dict[str, Any] = {}
