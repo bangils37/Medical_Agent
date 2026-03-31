@@ -30,3 +30,8 @@ python src/app/main.py
 ```bash
 python -m src.app.pipeline.indexing --path /path/to/your/data
 ```
+
+## Features
+- **Hybrid Search**: Combines Qdrant (Vector) and Elasticsearch (BM25).
+- **Latency Tracking**: `processing_time_ms` included in API response.
+- **Provenance**: Tracks source and author for each document chunk.
