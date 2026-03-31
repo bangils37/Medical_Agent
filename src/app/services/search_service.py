@@ -90,8 +90,8 @@ class SearchService:
             norm_k = hit["_score"] / max_k
             
             if doc_id in final_hits:
-                # Weighted combination
-                v_weight, k_weight = 0.7, 0.3
+                # Weighted combination (Refined after benchmarking)
+                v_weight, k_weight = 0.8, 0.2
                 final_hits[doc_id].score = (final_hits[doc_id].score * v_weight) + (norm_k * k_weight)
                 final_hits[doc_id].bm25_score = float(hit["_score"])
             else:
