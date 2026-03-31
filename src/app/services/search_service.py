@@ -113,6 +113,10 @@ class SearchService:
         # Sort by final score
         sorted_results = sorted(final_hits.values(), key=lambda x: x.score, reverse=True)[:req.k]
         
+        if req.debug:
+            for i, res in enumerate(sorted_results):
+                logger.debug(f"Rank {i+1}: {res.doc_id} - Score: {res.score:.4f} (V:{res.vector_sim or 0:.4f}, K:{res.bm25_score or 0:.4f})")
+        
         processing_time_ms = int((time.time() - start_time) * 1000)
         logger.info(f"Search took {processing_time_ms}ms")
         

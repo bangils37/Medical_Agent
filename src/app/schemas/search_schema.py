@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field, ConfigDict
 class SearchRequest(BaseModel):
     q: str = Field(..., description="The search query")
     k: int = Field(default=10, description="Number of results")
+    debug: bool = Field(default=False, description="Enable debug mode")
 
 class SearchResult(BaseModel):
     model_config = ConfigDict(extra="ignore") # Vấp ngã 3
