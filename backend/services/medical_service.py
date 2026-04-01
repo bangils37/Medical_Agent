@@ -109,7 +109,13 @@ class MedicalService:
         """
         Tạo định dạng HTML cơ bản cho văn bản thô.
         """
-        # TODO: Cải thiện regex để xử lý list và bold
-        paragraphs = text.split('\n\n')
-        formatted_paragraphs = [f"<p>{p.strip()}</p>" for p in paragraphs if p.strip()]
-        return "\n".join(formatted_paragraphs)
+        # BUG (Vấp ngã 1): Cách làm này quá ngây ngô, bọc mọi dòng vào thẻ <p>
+        # sẽ làm hỏng các khối code markdown (```...```)
+        lines = text.split('\n')
+        formatted_lines = []
+        for line in lines:
+            if line.strip():
+                formatted_lines.append(f"<p>{line.strip()}</p>")
+            else:
+                formatted_lines.append("")
+        return "\n".join(formatted_lines)
