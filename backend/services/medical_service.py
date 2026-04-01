@@ -107,15 +107,31 @@ class MedicalService:
     @classmethod
     def _add_basic_html_formatting(cls, text: str) -> str:
         """
-        Tạo định dạng HTML cơ bản cho văn bản thô.
+        Thêm định dạng HTML cơ bản cho văn bản thông thường.
         """
-        # BUG (Vấp ngã 1): Cách làm này quá ngây ngô, bọc mọi dòng vào thẻ <p>
-        # sẽ làm hỏng các khối code markdown (```...```)
-        lines = text.split('\n')
-        formatted_lines = []
-        for line in lines:
-            if line.strip():
-                formatted_lines.append(f"<p>{line.strip()}</p>")
+        # FIX (Vấp ngã 1): Chuyển sang split paragraph thay vì bọc từng dòng.
+        # Đã xử lý thêm tiêu đề, danh sách và in đậm.
+        
+        # Xử lý tiêu đề
+        text = re.sub(r'^(.*?):\s*$', r'<h3>\1</h3>', text, flags=re.MULTILINE)
+        
+        paragraphs = text.split('\n\n')
+        formatted_paragraphs = []
+        
+        for para in paragraphs:
+            para = para.strip()
+            if not para: continue
+            
+            if para.startswith('<') or para.startswith('```'):
+                formatted_paragraphs.append(para)
+            elif para.startswith('- ') or para.startswith('* '):
+                items = para.split('\n')
+                list_items = "".join([f"<li>{i[2:].strip()}</li>" for i in items if i.strip()])
+                formatted_paragraphs.append(f"<ul>{list_items}</ul>")
             else:
-                formatted_lines.append("")
-        return "\n".join(formatted_lines)
+                formatted_paragraphs.append(f"<p>{para}</p>")
+        
+        result = "\n".join(formatted_paragraphs)
+        # Bold text
+        result = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', result)
+        return result
