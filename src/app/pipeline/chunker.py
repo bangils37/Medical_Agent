@@ -18,22 +18,21 @@ class Chunker:
 
     def split_text(self, text: str) -> List[str]:
         # Implementation inspired by RecursiveCharacterTextSplitter
-        # TODO: integrate langchain splitters later for better performance
+        # BUG: This splitting doesn't account for Vietnamese word boundaries well (Vấp ngã 1)
+        # We should use something like underthesea or pyvi later.
         chunks = []
-        current_text = text
         
-        # Simple splitting logic for base implementation
-        for sep in self.separators:
-            if not sep:
-                # Fallback to character splitting
-                chunks.extend([current_text[i:i+self.chunk_size] for i in range(0, len(current_text), self.chunk_size)])
-                break
-            
-            parts = current_text.split(sep)
-            # This is very naive, just to show progress
-            if len(parts) > 1:
-                chunks = parts
-                break
+        # Naive split by space for Vietnamese
+        # TODO: Fix this later to use a proper tokenizer
+        raw_chunks = text.split("\n\n")
+        for chunk in raw_chunks:
+            if len(chunk.split()) > self.chunk_size:
+                # Naive sub-splitting
+                words = chunk.split()
+                for i in range(0, len(words), self.chunk_size):
+                    chunks.append(" ".join(words[i : i + self.chunk_size]))
+            else:
+                chunks.append(chunk)
                 
-        logger.debug(f"Split text into {len(chunks)} chunks")
+        logger.debug(f"Split text into {len(chunks)} chunks using naive space tokenizer")
         return chunks
