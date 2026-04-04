@@ -12,8 +12,8 @@ class Chunker:
     def __init__(self, chunk_size: int = 1000, chunk_overlap: int = 200):
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
-        # Using a simple list of separators for now
-        self.separators = ["\n\n", "\n", " ", ""]
+        # Support multiple separators for more granular splitting
+        self.separators = ["\n\n", "\n", ". ", " ", ""]
         logger.info(f"Chunker initialized with size={chunk_size}, overlap={chunk_overlap}")
 
     def split_text(self, text: str) -> List[str]:
