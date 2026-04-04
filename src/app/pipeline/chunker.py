@@ -6,8 +6,15 @@ logger = logging.getLogger(__name__)
 
 class Chunker:
     """
-    Initial chunker module.
-    Will implement RecursiveCharacterTextSplitter soon.
+    Handles text splitting for medical documents.
+    Uses a recursive character splitting strategy with Vietnamese-aware 
+    considerations (though currently basic).
+    
+    Strategy:
+    1. Try to split by double newlines (paragraphs).
+    2. If paragraph too large, split by single newline.
+    3. If still too large, split by sentences (. ).
+    4. Last resort: split by space or character count.
     """
     def __init__(self, chunk_size: int = 1000, chunk_overlap: int = 200):
         self.chunk_size = chunk_size
