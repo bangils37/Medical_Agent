@@ -146,6 +146,7 @@ class MedicalService:
         urgency_level = query_details.get("urgency_level", "")
         
         if urgency_level == "emergency" or category == "emergency":
+            # Hard-code thông tin hướng dẫn cấp cứu
             return """
 <div class="medical-emergency">
     <h3>⚠️ THÔNG TIN CẤP CỨU</h3>
@@ -153,8 +154,14 @@ class MedicalService:
     <ol>
         <li>Gọi ngay số cấp cứu: <b>115</b></li>
         <li>Hoặc đến ngay cơ sở y tế gần nhất</li>
+        <li>Giữ bình tĩnh và thực hiện theo hướng dẫn của nhân viên y tế</li>
     </ol>
-    <p>Trợ lý không thể thay thế tư vấn y tế chuyên nghiệp trong tình huống khẩn cấp.</p>
+    <p><b>Số điện thoại hữu ích khác:</b></p>
+    <ul>
+        <li>Đường dây nóng Bộ Y tế: 1900 9095</li>
+        <li>Trung tâm chống độc: 1900 3228</li>
+    </ul>
+    <p><i>Trợ lý không thể thay thế tư vấn y tế chuyên nghiệp trong tình huống khẩn cấp.</i></p>
 </div>
 """
         return ""
