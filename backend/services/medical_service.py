@@ -1,6 +1,7 @@
 import logging
 import os
 import re
+from typing import Dict, Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -135,3 +136,25 @@ class MedicalService:
         # Bold text
         result = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', result)
         return result
+
+    @classmethod
+    def handle_emergency_response(cls, query_details: Dict[str, Any]) -> str:
+        """
+        Xử lý phản hồi cho trường hợp khẩn cấp.
+        """
+        category = query_details.get("category", "")
+        urgency_level = query_details.get("urgency_level", "")
+        
+        if urgency_level == "emergency" or category == "emergency":
+            return """
+<div class="medical-emergency">
+    <h3>⚠️ THÔNG TIN CẤP CỨU</h3>
+    <p><b>Nếu đang trong tình trạng khẩn cấp, hãy làm theo các bước sau:</b></p>
+    <ol>
+        <li>Gọi ngay số cấp cứu: <b>115</b></li>
+        <li>Hoặc đến ngay cơ sở y tế gần nhất</li>
+    </ol>
+    <p>Trợ lý không thể thay thế tư vấn y tế chuyên nghiệp trong tình huống khẩn cấp.</p>
+</div>
+"""
+        return ""
