@@ -82,9 +82,11 @@ class IndexingPipeline:
             vectors = await self.openai_client.embed_texts(texts)
             
             points = []
-            for cid, vec, pay in zip(chunk_ids, vectors, payloads):
+            for idx, (cid, vec, pay) in enumerate(zip(chunk_ids, vectors, payloads)):
                 point_id = str(uuid.uuid5(self.UUID_NAMESPACE, cid))
                 pay["original_chunk_id"] = cid
+                pay["chunk_index"] = idx
+                pay["total_chunks"] = len(batch)
                 points.append(PointStruct(id=point_id, vector=vec, payload=pay))
             
             # Upsert (using wait=True to ensure data is written before next batch)
