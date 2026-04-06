@@ -23,4 +23,8 @@ class Settings(BaseSettings):
     # OpenAI
     OPENAI_API_KEY: str = Field("")
 
+    # Chunking
+    CHUNK_SIZE: int = Field(500)
+    CHUNK_OVERLAP: int = Field(100) # Increased overlap for better context (Vấp ngã 2 - hope this doesn't cause duplication issues)
+
 settings = Settings()
