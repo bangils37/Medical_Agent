@@ -23,10 +23,14 @@ class Chunker:
         self.separators = ["\n\n", "\n", ". ", " ", ""]
         logger.info(f"Chunker initialized with size={chunk_size}, overlap={chunk_overlap}")
 
-    def split_text(self, text: str) -> List[str]:
+    def split_text(self, text: str, depth: int = 0) -> List[str]:
         # Implementation inspired by RecursiveCharacterTextSplitter
         # BUG: This splitting doesn't account for Vietnamese word boundaries well (Vấp ngã 1)
-        # We should use something like underthesea or pyvi later.
+        # BUG: Careful with recursion depth (Vấp ngã 4)
+        if depth > 10:
+            logger.warning("Max recursion depth reached in splitting")
+            return [text]
+            
         chunks = []
         
         # Naive split by space for Vietnamese

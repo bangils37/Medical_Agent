@@ -23,8 +23,8 @@ class Settings(BaseSettings):
     # OpenAI
     OPENAI_API_KEY: str = Field("")
 
-    # Chunking
-    CHUNK_SIZE: int = Field(500)
-    CHUNK_OVERLAP: int = Field(100) # Increased overlap for better context (Vấp ngã 2 - hope this doesn't cause duplication issues)
+    # Chunking - optimized for medical text complexity
+    CHUNK_SIZE: int = Field(512) # Standard size for medical contexts
+    CHUNK_OVERLAP: int = Field(128) # Increased overlap for better context (Vấp ngã 2 - fixed to 128)
 
 settings = Settings()
