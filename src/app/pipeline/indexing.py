@@ -56,7 +56,7 @@ class IndexingPipeline:
                     
                     data_to_process.append((chunk_id, text, metadata))
                 except Exception as e:
-                    logger.warning(f"Skipping {chunk_id} due to corruption: {e} (Vấp ngã 3)")
+                    logger.warning(f"Skipping {chunk_id} due to corruption: {e} (Vấp ngã 3 - OOM issues with large PDFs?)")
                     continue
                 
         logger.info(f"Loaded {len(data_to_process)} chunks")
