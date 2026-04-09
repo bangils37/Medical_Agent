@@ -31,10 +31,11 @@ async def chat(message: str):
     intent_data = await MedicalService.detect_medical_intent(message)
     action = MedicalService.get_routing_action(intent_data)
 
-    # 2. Xử lý Fast-path cho cấp cứu
-    if action == "emergency_alert":
+    # 2. Xử lý Fast-path cho cấp cứu (BYPASS LLM)
+    emergency_response = MedicalService.handle_emergency_response(intent_data)
+    if emergency_response:
         return {
-            "response": "CẢNH BÁO: Tình trạng của bạn có vẻ rất khẩn cấp. Vui lòng gọi ngay 115 hoặc đến cơ sở y tế gần nhất!",
+            "response": emergency_response,
             "intent": intent_data,
             "fast_path": True
         }
