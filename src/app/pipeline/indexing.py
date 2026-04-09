@@ -49,6 +49,11 @@ class IndexingPipeline:
                         text = f.read()
                     with open(json_file, "r", encoding="utf-8") as f:
                         metadata = json.load(f)
+                    
+                    # Flatten nested metadata (Deep JSON support)
+                    from src.app.pipeline.utils import flatten_metadata
+                    metadata = flatten_metadata(metadata)
+                    
                     data_to_process.append((chunk_id, text, metadata))
                 except Exception as e:
                     logger.warning(f"Skipping {chunk_id} due to corruption: {e} (Vấp ngã 3)")
