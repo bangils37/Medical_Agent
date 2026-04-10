@@ -37,7 +37,8 @@ async def chat(message: str):
         return {
             "response": emergency_response,
             "intent": intent_data,
-            "fast_path": True
+            "fast_path": True,
+            "hotline_suggestion": "115"
         }
 
     # 3. Xử lý thông thường (giả lập)
