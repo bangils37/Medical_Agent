@@ -76,9 +76,22 @@ class IndexingPipeline:
             logger.warning("No data found to index")
             return
 
-        total = len(data)
+        from src.app.pipeline.chunker import Chunker
+        chunker = Chunker(chunk_size=settings.CHUNK_SIZE, chunk_overlap=settings.CHUNK_OVERLAP)
+
+        processed_data = []
+        for cid, text, metadata in data:
+            text_chunks = chunker.split_text(text)
+            for idx, chunk_text in enumerate(text_chunks):
+                # Ensure metadata is deep-copied to avoid loss/corruption
+                chunk_meta = metadata.copy()
+                chunk_meta["chunk_index"] = idx
+                chunk_meta["total_chunks"] = len(text_chunks)
+                processed_data.append((f"{cid}_{idx}", chunk_text, chunk_meta))
+
+        total = len(processed_data)
         for i in range(0, total, batch_size):
-            batch = data[i:i + batch_size]
+            batch = processed_data[i:i + batch_size]
             
             chunk_ids = [item[0] for item in batch]
             texts = [item[1] for item in batch]
@@ -88,11 +101,9 @@ class IndexingPipeline:
             vectors = await self.openai_client.embed_texts(texts)
             
             points = []
-            for idx, (cid, vec, pay) in enumerate(zip(chunk_ids, vectors, payloads)):
+            for cid, vec, pay in zip(chunk_ids, vectors, payloads):
                 point_id = str(uuid.uuid5(self.UUID_NAMESPACE, cid))
                 pay["original_chunk_id"] = cid
-                pay["chunk_index"] = idx
-                pay["total_chunks"] = len(batch)
                 points.append(PointStruct(id=point_id, vector=vec, payload=pay))
             
             # Upsert (using wait=True to ensure data is written before next batch)
