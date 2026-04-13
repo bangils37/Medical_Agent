@@ -3,7 +3,11 @@ import uvicorn
 from backend.services.tavily_service import TavilyService
 from backend.services.medical_service import MedicalService
 from backend.services.database_service import log_consultation, init_db
+from backend.utils.enhanced_logging import setup_enhanced_logging
 import os
+
+# Setup enhanced logging
+logger = setup_enhanced_logging()
 
 # Initialize database
 init_db()
@@ -34,6 +38,7 @@ async def chat(message: str):
     # 2. Xử lý Fast-path cho cấp cứu (BYPASS LLM)
     emergency_response = MedicalService.handle_emergency_response(intent_data)
     if emergency_response:
+        logger.info(f"EMERGENCY DETECTED: {message}", extra={"event_type": "EMERGENCY"})
         return {
             "response": emergency_response,
             "intent": intent_data,
@@ -69,6 +74,7 @@ async def test_search(q: str):
     if not q:
         return {"error": "Query 'q' is required"}
     
+    logger.info(f"Tavily search triggered: {q}", extra={"event_type": "SEARCH"})
     results = await tavily_service.search(q)
     return results
 
