@@ -77,13 +77,18 @@ class IndexingPipeline:
             return
 
         from src.app.pipeline.chunker import Chunker
-        from src.app.pipeline.dedup import calculate_checksum
+        from src.app.pipeline.dedup import calculate_checksum, Deduplicator
         chunker = Chunker(chunk_size=settings.CHUNK_SIZE, chunk_overlap=settings.CHUNK_OVERLAP)
+        dedup = Deduplicator()
 
         processed_data = []
         for cid, text, metadata in data:
             text_chunks = chunker.split_text(text)
             for idx, chunk_text in enumerate(text_chunks):
+                if dedup.is_duplicate(chunk_text):
+                    logger.debug(f"Skipping duplicate chunk {idx} for {cid}")
+                    continue
+                    
                 # Ensure metadata is deep-copied to avoid loss/corruption
                 chunk_meta = metadata.copy()
                 chunk_meta["chunk_index"] = idx
