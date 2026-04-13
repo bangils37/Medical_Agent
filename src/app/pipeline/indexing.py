@@ -77,6 +77,7 @@ class IndexingPipeline:
             return
 
         from src.app.pipeline.chunker import Chunker
+        from src.app.pipeline.dedup import calculate_checksum
         chunker = Chunker(chunk_size=settings.CHUNK_SIZE, chunk_overlap=settings.CHUNK_OVERLAP)
 
         processed_data = []
@@ -87,6 +88,7 @@ class IndexingPipeline:
                 chunk_meta = metadata.copy()
                 chunk_meta["chunk_index"] = idx
                 chunk_meta["total_chunks"] = len(text_chunks)
+                chunk_meta["content_hash"] = calculate_checksum(chunk_text)
                 processed_data.append((f"{cid}_{idx}", chunk_text, chunk_meta))
 
         total = len(processed_data)
