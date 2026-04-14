@@ -1,5 +1,7 @@
 from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
 import uvicorn
+import asyncio
 from backend.services.tavily_service import TavilyService
 from backend.services.medical_service import MedicalService
 from backend.services.database_service import log_consultation, init_db
@@ -67,6 +69,23 @@ async def chat(message: str):
         "intent": intent_data,
         "fast_path": False
     }
+
+@app.post("/chat-stream")
+async def chat_stream(message: str):
+    """
+    Endpoint streaming (VẤP NGÃ 2): Cố tình split chunk nhỏ làm vỡ thẻ HTML.
+    """
+    # Giả lập response có HTML
+    full_response = "<div class='medical-response'><p>Hệ thống đang phân tích <b>triệu chứng</b> của bạn...</p></div>"
+    
+    async def generator():
+        # Cắt chunk cố định 5 ký tự -> chắc chắn vỡ thẻ HTML như <p> hoặc <b>
+        chunk_size = 5
+        for i in range(0, len(full_response), chunk_size):
+            yield full_response[i:i+chunk_size]
+            await asyncio.sleep(0.05)
+            
+    return StreamingResponse(generator(), media_type="text/event-stream")
 
 @app.get("/test-search")
 async def test_search(q: str):
