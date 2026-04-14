@@ -79,11 +79,24 @@ async def chat_stream(message: str):
     full_response = "<div class='medical-response'><p>Hệ thống đang phân tích <b>triệu chứng</b> của bạn...</p></div>"
     
     async def generator():
-        # Cắt chunk cố định 5 ký tự -> chắc chắn vỡ thẻ HTML như <p> hoặc <b>
-        chunk_size = 5
-        for i in range(0, len(full_response), chunk_size):
-            yield full_response[i:i+chunk_size]
-            await asyncio.sleep(0.05)
+        # FIX (Vấp ngã 2): Dùng buffer để đảm bảo không yield khi đang ở giữa thẻ HTML
+        buffer = ""
+        in_tag = False
+        for char in full_response:
+            buffer += char
+            if char == '<':
+                in_tag = True
+            elif char == '>':
+                in_tag = False
+            
+            # Nếu không ở trong tag, hoặc vừa đóng tag, thì mới yield
+            if not in_tag:
+                yield buffer
+                buffer = ""
+                await asyncio.sleep(0.02)
+        
+        if buffer:
+            yield buffer
             
     return StreamingResponse(generator(), media_type="text/event-stream")
 
