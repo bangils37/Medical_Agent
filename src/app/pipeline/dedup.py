@@ -15,7 +15,7 @@ class Deduplicator:
         self.seen_hashes = set()
 
     def is_duplicate(self, content: str) -> bool:
-        content_hash = calculate_checksum(content)
+        content_hash = calculate_checksum(content).lower()
         if content_hash in self.seen_hashes:
             return True
         self.seen_hashes.add(content_hash)
