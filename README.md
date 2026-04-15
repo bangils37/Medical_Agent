@@ -35,3 +35,5 @@ python -m src.app.pipeline.indexing --path /path/to/your/data
 - **Hybrid Search**: Combines Qdrant (Vector) and Elasticsearch (BM25).
 - **Latency Tracking**: `processing_time_ms` included in API response.
 - **Provenance**: Tracks source and author for each document chunk.
+- **Content Deduplication**: Uses MD5 hashes to skip redundant indexing of identical chunks.
+- **Chunking Strategy**: Recursive character splitting with configurable size and overlap.
