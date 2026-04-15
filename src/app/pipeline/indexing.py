@@ -63,10 +63,10 @@ class IndexingPipeline:
         logger.info(f"Loaded {len(data_to_process)} chunks")
         return data_to_process
 
-    async def run(self, data_path: str, batch_size: int = 32):
+    async def run(self, data_path: str, batch_size: int = 32, force_index: bool = False):
         from qdrant_client.models import PointStruct
         start_time = time.time()
-        logger.info(f"Starting indexing from {data_path} (batch_size={batch_size})")
+        logger.info(f"Starting indexing from {data_path} (batch_size={batch_size}, force_index={force_index})")
         
         # Ensure collection exists
         self.qdrant_client.create_collection(self.collection_name)
@@ -85,7 +85,7 @@ class IndexingPipeline:
         for cid, text, metadata in data:
             text_chunks = chunker.split_text(text)
             for idx, chunk_text in enumerate(text_chunks):
-                if dedup.is_duplicate(chunk_text):
+                if not force_index and dedup.is_duplicate(chunk_text):
                     logger.debug(f"Skipping duplicate chunk {idx} for {cid}")
                     continue
                     
@@ -130,7 +130,8 @@ if __name__ == "__main__":
     
     parser = argparse.ArgumentParser(description="Run the indexing pipeline")
     parser.add_argument("--path", type=str, default="data/chunks", help="Path to data directory")
+    parser.add_argument("--force", action="store_true", help="Force re-indexing even if duplicates found")
     args = parser.parse_args()
     
     pipeline = IndexingPipeline()
-    asyncio.run(pipeline.run(args.path))
+    asyncio.run(pipeline.run(args.path, force_index=args.force))
