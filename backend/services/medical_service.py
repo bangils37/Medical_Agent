@@ -110,6 +110,12 @@ class MedicalService:
         """
         Thêm định dạng HTML cơ bản cho văn bản thông thường.
         """
+        # FIX (Vấp ngã 2): Fallback về Markdown nếu nội dung quá phức tạp (ví dụ: Table)
+        # để tránh regex bọc HTML sai làm hỏng cấu trúc dữ liệu.
+        if "|" in text and "-|-" in text:
+            logger.info("Complex markdown detected (table), bypassing HTML formatting")
+            return text
+
         # FIX (Vấp ngã 1): Chuyển sang split paragraph thay vì bọc từng dòng.
         # Đã xử lý thêm tiêu đề, danh sách và in đậm.
         
