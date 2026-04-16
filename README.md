@@ -26,7 +26,13 @@ pip install -r requirements.txt
 python src/app/main.py
 ```
 
-### 3. Index data
+### 3. Run using Docker
+```bash
+docker build -t medical-retrieval .
+docker run -p 8000:8000 --env-file .env medical-retrieval
+```
+
+### 4. Index data
 ```bash
 python -m src.app.pipeline.indexing --path /path/to/your/data
 ```
