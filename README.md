@@ -32,7 +32,13 @@ docker build -t medical-retrieval .
 docker run -p 8000:8000 --env-file .env medical-retrieval
 ```
 
-### 4. Index data
+### 4. Deploy using Docker Compose
+```bash
+docker-compose up -d
+```
+This will start the app, Elasticsearch, and Qdrant in a single network.
+
+### 5. Index data
 ```bash
 python -m src.app.pipeline.indexing --path /path/to/your/data
 ```
