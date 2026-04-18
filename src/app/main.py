@@ -57,6 +57,17 @@ async def get_env_info(x_api_key: str = Header(None)):
         "qdrant_url": settings.QDRANT_URL
     }
 
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "healthy",
+        "timestamp": time.time(),
+        "services": {
+            "elasticsearch": "unknown",
+            "qdrant": "unknown"
+        }
+    }
+
 @app.get("/")
 def read_root():
     return {"message": "Medical Retrieval Service is running"}
