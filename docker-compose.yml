@@ -7,6 +7,8 @@ services:
       - "8000:8000"
     env_file:
       - .env
+    volumes:
+      - ./logs:/app/logs # Persistent logs (Vấp ngã 3 - ensure logs folder exists and has permissions)
     depends_on:
       - elasticsearch
       - qdrant
