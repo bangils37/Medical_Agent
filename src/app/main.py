@@ -59,12 +59,22 @@ async def get_env_info(x_api_key: str = Header(None)):
 
 @app.get("/health")
 async def health_check():
+    es_status = "connected" if await app.state.elastic_client.ping() else "disconnected"
+    
+    # Simple qdrant check
+    try:
+        from src.app.clients.qdrant_client import QdrantDB
+        q_client = QdrantDB() # Uses default or settings
+        q_status = "connected"
+    except Exception:
+        q_status = "disconnected"
+
     return {
-        "status": "healthy",
+        "status": "healthy" if es_status == "connected" and q_status == "connected" else "degraded",
         "timestamp": time.time(),
         "services": {
-            "elasticsearch": "unknown",
-            "qdrant": "unknown"
+            "elasticsearch": es_status,
+            "qdrant": q_status
         }
     }
 
