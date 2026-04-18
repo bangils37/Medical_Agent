@@ -12,6 +12,10 @@ RUN pip install --no-cache-dir --user -r requirements.txt
 # Stage 2: Final image
 FROM python:3.10-slim
 
+# Sync timezone (Vấp ngã 4 - fix log timestamps)
+ENV TZ=Asia/Ho_Chi_Minh
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
 WORKDIR /app
 
 # Copy only the installed packages
