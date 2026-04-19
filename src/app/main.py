@@ -2,6 +2,7 @@ import asyncio
 import sys
 import uuid
 import time
+from datetime import datetime
 from fastapi import FastAPI, Request, Header, HTTPException
 from src.app.api.v1.search import router as search_router
 from src.app.log.logging_config import setup_logging
@@ -72,7 +73,7 @@ async def health_check():
     return {
         "status": "healthy" if es_status == "connected" and q_status == "connected" else "degraded",
         "version": settings.VERSION,
-        "timestamp": time.time(),
+        "timestamp": datetime.now().isoformat(),
         "services": {
             "elasticsearch": es_status,
             "qdrant": q_status
