@@ -71,6 +71,7 @@ async def health_check():
 
     return {
         "status": "healthy" if es_status == "connected" and q_status == "connected" else "degraded",
+        "version": settings.VERSION,
         "timestamp": time.time(),
         "services": {
             "elasticsearch": es_status,
