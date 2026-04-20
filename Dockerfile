@@ -21,7 +21,7 @@ WORKDIR /app
 # Copy only the installed packages
 COPY --from=builder /root/.local /root/.local
 ENV PATH=/root/.local/bin:$PATH
-ENV PYTHONPATH=/app
+ENV PYTHONPATH=/app/src:/app
 
 # Copy application source
 COPY src/ /app/src/
