@@ -25,8 +25,9 @@ ENV PYTHONPATH=/app/src:/app
 
 # Copy application source
 COPY src/ /app/src/
-# COPY .env .env # Should be handled by docker-compose or secrets
+COPY docker/entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
 
 EXPOSE 8000
 
-CMD ["python", "src/app/main.py"]
+ENTRYPOINT ["/app/entrypoint.sh"]
