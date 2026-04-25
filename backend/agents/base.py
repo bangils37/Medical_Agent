@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional, Callable
 from backend.app.core.state import HouseholdState
 
 class SubAgent(ABC):
@@ -9,8 +9,9 @@ class SubAgent(ABC):
     name: str
     include_in_graph: bool = False
 
-    def __init__(self, name: str):
+    def __init__(self, name: str, tools: Optional[List[Callable]] = None):
         self.name = name
+        self._tools = tools or []
 
     @abstractmethod
     async def arun(self, state: HouseholdState) -> Dict[str, Any]:
@@ -19,9 +20,8 @@ class SubAgent(ABC):
         """
         pass
 
-    def tools(self) -> List:
+    def get_tools(self) -> List[Callable]:
         """
-        Lấy danh sách các tools của agent này.
+        Lấy danh sách các tools đã được inject.
         """
-        # Placeholder cho logic load tools sau này
-        return []
+        return self._tools
