@@ -1,0 +1,38 @@
+FROM python:3.13-slim
+
+WORKDIR /app
+
+# Copy requirements first for better caching
+COPY backend/backend_requirements.txt .
+RUN apt-get update && apt-get install -y curl && \
+    pip install --no-cache-dir -r backend_requirements.txt
+
+# Copy the backend code
+COPY backend/ backend/
+
+# Set environment variables
+ENV PYTHONPATH=/app
+
+# Expose the port the app runs on
+EXPOSE 8001
+
+# Command to run the application
+#CMD ["python", "-m", "backend.app.app", "--host", "0.0.0.0", "--port", "8001"]
+#uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+#CMD ["uvicorn", "backend.app.app:app", "--host", "0.0.0.0", "--port", "8001", "--reload"]
+#CMD ["gunicorn","-k","uvicorn.workers.UvicornWorker", "-n", "Jini_Agent_Backend","-w","4","-b","0.0.0.0:8001","backend.app.app:app","--timeout","120", "--graceful-timeout", "30","--keep-alive","5","--log-level","info", "--preload", "--max-requests", "1000", "--max-requests-jitter", "50"]
+CMD [\
+  "gunicorn", "-k", "uvicorn.workers.UvicornWorker", \
+  "-n", "Jini_Agent_Backend", \
+  "-w", "25", \
+  "--worker-connections", "4", \
+  "-b", "0.0.0.0:8001", \
+  "backend.app.app:app", \
+  "--timeout", "120", \
+  "--graceful-timeout", "30", \
+  "--keep-alive", "5", \
+  "--log-level", "info", \
+  "--preload", \
+  "--max-requests", "1000", \
+  "--max-requests-jitter", "50" \
+]
