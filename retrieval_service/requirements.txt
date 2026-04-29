@@ -1,0 +1,8 @@
+elasticsearch
+qdrant-client==1.15.0
+fastapi
+uvicorn
+python-dotenv 
+langchain-openai
+pydantic-settings
+aiohttp
