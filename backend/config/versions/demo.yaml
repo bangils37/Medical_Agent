@@ -1,0 +1,10 @@
+# Demo Configuration
+llm:
+  default_model: "google:gemma-4-26b-a4b-it"
+
+features:
+  opik_logging: false
+  detailed_errors: false
+
+agents:
+  - "medical_agent"

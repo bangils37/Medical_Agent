@@ -1,0 +1,12 @@
+# Development Configuration
+llm:
+  default_model: "google:gemma-4-26b-a4b-it"
+  default_temperature: 0.9
+
+features:
+  opik_logging: false
+  detailed_errors: true
+  debug_mode: true
+
+agents:
+  - "medical_agent"
