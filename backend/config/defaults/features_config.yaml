@@ -1,0 +1,21 @@
+# Features Configuration
+features:
+  opik_logging: false
+  detailed_errors: false
+  performance_monitoring: true
+  request_tracing: true
+  metrics_collection: true
+  
+  multi_agent_coordination: true
+  llm_fallback_chains: true
+  context_aware_responses: true
+  
+  safety_checks: true
+  content_filtering: true
+  rate_limiting: true
+  input_validation: true
+  output_sanitization: true
+  
+  multi_language_support: true
+  
+  api_response_caching: true

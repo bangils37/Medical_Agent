@@ -1,0 +1,116 @@
+# LLM Configuration for All Agents and Services
+# Base LLM settings that can be overridden by version-specific configs
+#
+# REFERENCES: Based on actual parameters found in:
+# - backend/agents/base.py: main_llm="azure:gpt-4o-mini", backup_llm="azure:gpt-4o", temperature=1.0, max_tokens=512
+# - backend/app/core/graph/builder.py: safety_detector with temperature=0.2, max_tokens=500
+# - backend/services/entertainment_service.py: Uses create_service_llm_client("entertainment_service", version)
+# - backend/services/weather/weather_advisor_service.py: Uses create_service_llm_client("weather_service", version)
+# - backend/services/food_recommendation_service.py: Uses create_service_llm_client("food_service", version)
+# - backend/services/medical_service.py: Uses create_service_llm_client("medical_service", version)
+# - backend/services/direction_service.py: Uses create_service_llm_client("direction_service", version)
+# - backend/services/tavily_service.py: Uses create_service_llm_client("tavily_service", version)
+
+llm:
+  # Default base LLM settings
+  # Reference: backend/config/llm_config.json shows available models
+  default_model: "google:gemma-4-26b-a4b-it"
+  default_backup_models: ["azure:gpt-4o", "azure:gpt-4o-mini"]
+  default_temperature: 0.7
+  default_max_tokens: 1000
+
+  # Agent configurations
+  # Reference: backend/agents/base.py class attributes
+  agents:
+    # Base agent settings - used by all agents that don't override
+    # Reference: backend/agents/base.py defaults
+    base_agent:
+      model: "google:gemma-4-26b-a4b-it"
+      backup_models: ["azure:gpt-4o", "azure:gpt-4o-mini"]
+      temperature: 1.0  # Reference: backend/agents/base.py temperature = 1.0
+      max_tokens: 512   # Reference: backend/agents/base.py max_tokens = 512
+      top_p: 0.3       # Reference: backend/agents/base.py top_p = 0.3
+
+    # Orchestrator agent needs higher limits for coordination
+    # Reference: backend/agents/orchestrator_agent/agent.py uses base class defaults
+    orchestrator_agent:
+      model: "google:gemma-4-26b-a4b-it"
+      backup_models: ["azure:gpt-4o", "azure:gpt-4o-mini"]
+      temperature: 0.6  # Slightly lower for coordination
+      max_tokens: 3000  # Higher for complex coordination
+
+    # Event manager agent uses specific settings
+    # Reference: backend/agents/event_manager_agent/agent.py: temperature = 0.0, max_tokens = 512
+    event_manager_agent:
+      model: "google:gemma-4-26b-a4b-it"
+      backup_models: ["azure:gpt-4o", "azure:gpt-4o-mini"]
+      temperature: 0.0  # Reference: actual code shows temperature = 0.0
+      top_p: 0.3       # Reference: actual code shows top_p = 0.3
+      max_tokens: 512   # Reference: actual code shows max_tokens = 512
+
+  # Safety detector specific configuration
+  # Reference: backend/app/core/graph/builder.py safety_detector configuration
+  safety_detector:
+    model: "google:gemma-4-26b-a4b-it"
+    backup_models: ["gpt-4o", "gpt-4o-mini"]
+    temperature: 0.2  # Reference: builder.py uses temperature = 0.2
+    max_tokens: 500   # Reference: builder.py uses max_tokens = 500
+
+  # Service configurations
+  # Reference: All services use create_service_llm_client() function
+  services:
+    # Entertainment service
+    # Reference: backend/services/entertainment_service.py uses create_service_llm_client("entertainment_service", version)
+    entertainment_service:
+      model: "google:gemma-4-26b-a4b-it"
+      backup_models: ["azure:gpt-4o", "azure:gpt-4o-mini"]
+      temperature: 0.7
+      max_tokens: 1000
+
+    # Food recommendation service  
+    # Reference: backend/services/food_recommendation_service.py uses create_service_llm_client("food_service", version)
+    food_service:
+      model: "google:gemma-4-26b-a4b-it"
+      backup_models: ["azure:gpt-4o", "azure:gpt-4o-mini"]
+      temperature: 0.8  # Higher creativity for food suggestions
+      max_tokens: 1500
+
+    # Medical service
+    # Reference: backend/services/medical_service.py uses create_service_llm_client("medical_service", version)
+    medical_service:
+      model: "google:gemma-4-26b-a4b-it"
+      backup_models: ["azure:gpt-4o", "azure:gpt-4o-mini"]
+      temperature: 0.3  # Lower for medical accuracy
+      max_tokens: 2000
+
+    # Recommendations category service
+    # Reference: backend/services/recommendations_category.py uses create_service_llm_client("recommendations_service", version)
+    recommendations_service:
+      model: "google:gemma-4-26b-a4b-it"
+      backup_models: ["azure:gpt-4o", "azure:gpt-4o-mini"]
+      temperature: 0.6
+      max_tokens: 1000
+
+    # Weather service
+    # Reference: backend/services/weather/weather_advisor_service.py uses create_service_llm_client("weather_service", version)
+    weather_service:
+      model: "google:gemma-4-26b-a4b-it"
+      backup_models: ["azure:gpt-4o", "azure:gpt-4o-mini"]
+      temperature: 0.7
+      max_tokens: 1500
+
+    # Direction service
+    # Reference: backend/services/direction_service.py uses create_service_llm_client("direction_service", version)
+    direction_service:
+      model: "google:gemma-4-26b-a4b-it"
+      backup_models: ["azure:gpt-4o", "azure:gpt-4o-mini"]
+      temperature: 0.5  # Precise for directions
+      max_tokens: 1200
+
+    # Tavily search service
+    # Reference: backend/services/tavily_service.py uses create_service_llm_client("tavily_service", version)
+    tavily_service:
+      model: "google:gemma-4-26b-a4b-it"
+      backup_models: ["azure:gpt-4o", "azure:gpt-4o-mini"]
+      temperature: 0.4  # Lower for search accuracy
+      max_tokens: 1000

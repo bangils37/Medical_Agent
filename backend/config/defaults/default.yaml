@@ -1,0 +1,39 @@
+# Default Configuration File
+# This contains all common configurations across all versions
+# Version-specific files (v1.yaml, dev.yaml, demo.yaml) can override these settings
+#
+# REFERENCES: This config is based on actual parameters found in:
+# - backend/agents/base.py: main_llm, backup_llm, temperature, max_tokens
+# - backend/app/core/graph/builder.py: safety_detector configuration  
+# - backend/services/*/: Various service LLM configurations
+# - backend/config/llm_config.json: Available models and providers
+
+version: "default"
+description: "Base configuration with common settings"
+
+# Import sub-configuration files
+imports:
+  - "agents_config.yaml"
+  - "services_config.yaml"
+  - "llm_config.yaml"
+  - "features_config.yaml"
+
+# Base resource limits (can be overridden by version configs)
+# Reference: Found in v1.yaml, dev.yaml, demo.yaml limits sections
+limits:
+  max_conversation_length: 100
+  max_tools_per_request: 5
+  timeout_seconds: 30
+  max_retries: 3
+  backoff_factor: 2.0
+
+# Base feature flags (can be overridden by version configs) 
+# Reference: Found in all version configs features sections
+features:
+  opik_logging: true
+  detailed_errors: false
+  multi_agent_coordination: false
+  debug_mode: false
+  performance_monitoring: true
+  safety_checks: true
+  rate_limiting: true

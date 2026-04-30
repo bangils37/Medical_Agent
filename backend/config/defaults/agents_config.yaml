@@ -1,0 +1,17 @@
+# Agent Configuration
+# Settings for all agents including which agents are enabled and their specific configs
+
+# Base agent list (can be overridden by version configs)
+agents:
+  - "medical_agent"
+
+# Agent-specific configurations
+agent_configs:
+  # Medical Agent
+  medical_agent:
+    enabled: true
+    tools:
+      - "get_medical_information"
+    timeout: 60
+    max_retries: 3
+    safety_disclaimer: true

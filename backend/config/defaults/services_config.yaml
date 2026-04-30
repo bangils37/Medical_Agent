@@ -1,0 +1,138 @@
+# Services Configuration
+# Settings for all backend services
+
+# Service-specific configurations
+services:
+  # Entertainment Service
+  entertainment_service:
+    enabled: true
+    timeout: 30
+    max_retries: 3
+    cache_duration: 1800  # 30 minutes
+    recommendation_sources:
+      - "local_db"
+      - "external_api"
+    max_recommendations: 10
+  
+  # Food Recommendation Service  
+  food_service:
+    enabled: true
+    timeout: 30
+    max_retries: 3
+    cache_duration: 3600  # 1 hour
+    dietary_restrictions_support: true
+    location_based_recommendations: true
+    max_recommendations: 8
+  
+  # Medical Service
+  medical_service:
+    enabled: true
+    timeout: 60
+    max_retries: 2
+    cache_duration: 7200  # 2 hours
+    include_disclaimer: true
+    emergency_contact_info: true
+    severity_assessment: true
+  
+  # Weather Service
+  weather_service:
+    enabled: true
+    timeout: 20
+    max_retries: 3
+    cache_duration: 600   # 10 minutes
+    include_forecast: true
+    location_accuracy: "high"
+    units: "metric"
+  
+  # Recommendations Category Service
+  recommendations_service:
+    enabled: true
+    timeout: 45
+    max_retries: 3
+    cache_duration: 1800  # 30 minutes
+    personalization_enabled: true
+    categories:
+      - "route"
+      - "food"
+      - "outfit"
+      - "entertainment"
+      - "health"
+      - "travel"
+  
+  # Direction Service
+  direction_service:
+    enabled: true
+    timeout: 30
+    max_retries: 3
+    cache_duration: 900   # 15 minutes
+    alternative_routes: 3
+    real_time_traffic: true
+    walking_directions: true
+  
+  # Tavily Search Service
+  tavily_service:
+    enabled: true
+    timeout: 30
+    max_retries: 3
+    cache_duration: 1800  # 30 minutes
+    max_results: 10
+    include_images: false
+    search_depth: "basic"
+  
+  # Database Service
+  database_service:
+    enabled: true
+    timeout: 10
+    max_retries: 3
+    connection_pool_size: 10
+    connection_timeout: 5
+  
+  # Audio Service
+  audio_service:
+    enabled: true
+    timeout: 60
+    max_retries: 2
+    supported_formats: ["mp3", "wav", "ogg"]
+    max_file_size: "10MB"
+  
+  # Video Call Service
+  video_call_service:
+    enabled: false  # Disabled by default
+    timeout: 15
+    max_retries: 2
+    max_participants: 10
+    recording_enabled: false
+  
+  # TV360 Service
+  tv360_service:
+    enabled: false  # Disabled by default
+    timeout: 20
+    max_retries: 3
+    cache_duration: 1800  # 30 minutes
+
+# Service dependencies and initialization order
+service_dependencies:
+  entertainment_service:
+    depends_on: ["database_service", "tavily_service"]
+  food_service:
+    depends_on: ["database_service", "direction_service"]
+  medical_service:
+    depends_on: ["database_service", "tavily_service"]
+  recommendations_service:
+    depends_on: ["weather_service", "direction_service", "tavily_service"]
+  direction_service:
+    depends_on: []
+  weather_service:
+    depends_on: []
+  tavily_service:
+    depends_on: []
+  database_service:
+    depends_on: []
+
+# Service health check configurations
+health_checks:
+  enabled: true
+  interval_seconds: 60
+  timeout_seconds: 5
+  unhealthy_threshold: 3
+  healthy_threshold: 2
