@@ -1,0 +1,867 @@
+# Enhanced Test Plan for Jini AI Agent Backend
+# This format explicitly defines expected tool calls for more reliable testing
+
+- agent: WeatherAgent
+  tests:
+  - id: WA-01
+    question: Get current weather and clothing advice
+    inputs:
+      message:
+        text: Thời tiết Hà Nội hôm nay như nào và dựa vào thông tin thời tiết tư vấn trang phục cho tôi
+        type: text
+    expected_tools:
+      - name: get_weather_info
+        params:
+          location: Hanoi
+          category: general_weather
+      - name: get_weather_advice
+        params:
+          date_description: hôm nay
+          location: Hanoi
+          advice_type: clothing
+  
+  - id: WA-02
+    question: Get weather forecast for a specific future date
+    inputs:
+      message:
+        text: Dự báo thời tiết ở Hà Nội vào ngày 25 tháng 8 năm 2025?
+        type: text
+    expected_tools:
+      - name: get_weather_info
+        params:
+          date_description: ngày 25 tháng 8 năm 2025
+          location: Hanoi
+  
+  - id: WA-03
+    question: Get air quality information
+    inputs:
+      message:
+        text: Chất lượng không khí ở Hà Nội hôm nay thế nào?
+        type: text
+    expected_tools:
+      - name: get_weather_info
+        params:
+          location: Hanoi
+          category: air_quality
+  
+  - id: WA-04
+    question: Get weather-appropriate activity suggestions
+    inputs:
+      message:
+        text: Thời tiết Hà Nội hôm nay thích hợp cho hoạt động gì?
+        type: text
+    expected_tools:
+      - name: get_weather_advice
+        params:
+          date_description: hôm nay
+          location: Hanoi
+          advice_type: activities
+  
+  - id: WA-05
+    question: Get items to bring based on weather
+    inputs:
+      message:
+        text: Đi ra ngoài hôm nay ở Hà Nội cần mang theo những gì?
+        type: text
+    expected_tools:
+      - name: get_weather_advice
+        params:
+          date_description: hôm nay
+          location: Hanoi
+          advice_type: items
+
+- agent: FoodAgent
+  tests:
+  - id: FA-01
+    question: Get food recommendations based on weather
+    inputs:
+      message:
+        text: Hôm nay trời nóng, gợi ý cho y tế tôi một món ăn tối không có hải sản.
+        type: text
+    expected_tools:
+      - name: get_food_recommendations
+        params:
+          weather_condition: hot
+          meal_type: dinner
+          dietary_restrictions: no seafood
+  
+  - id: FA-02
+    question: Get breakfast recommendations
+    inputs:
+      message:
+        text: Gợi ý cho tôi một bữa sáng nhanh gọn.
+        type: text
+    expected_tools:
+      - name: get_food_recommendations
+        params:
+          meal_type: breakfast
+          cooking_time: quick
+  
+  - id: FA-03
+    question: Get dinner recommendations with dietary restrictions
+    inputs:
+      message:
+        text: Tôi ăn chay, gợi ý món ăn tối phù hợp.
+        type: text
+    expected_tools:
+      - name: get_food_recommendations
+        params:
+          meal_type: dinner
+          dietary_restrictions: vegetarian
+  
+  - id: FA-04
+    question: Get cuisine-specific recommendations
+    inputs:
+      message:
+        text: Gợi ý món ăn Việt Nam phù hợp cho bữa trưa.
+        type: text
+    expected_tools:
+      - name: get_food_recommendations
+        params:
+          meal_type: lunch
+          cuisine_preference: Vietnamese
+  
+  - id: FA-05
+    question: Get quick-cooking meal suggestions
+    inputs:
+      message:
+        text: Gợi ý món ăn nấu nhanh dưới 30 phút.
+        type: text
+    expected_tools:
+      - name: get_food_recommendations
+        params:
+          cooking_time: quick
+
+- agent: MedicalAgent (Legacy Family)
+  tests:
+  - id: FMA-01
+    question: Add medical member with preferences
+    inputs:
+      message:
+        text: Thêm thành viên mới tên là 'Bảo', tuổi 25, thích đọc sách và xem phim.
+        type: text
+    expected_tools:
+      - name: add_medical_member
+        params:
+          name: Bảo
+          age: 25
+          preferences: 
+            - đọc sách
+            - xem phim
+  
+  - id: FMA-02
+    question: Update preference for medical member
+    inputs:
+      message:
+        text: Cập nhật sở thích của 'Bảo' thành 'chơi guitar'.
+        type: text
+    expected_tools:
+      - name: update_preference
+        params:
+          name: Bảo
+          preference: chơi guitar
+  
+  - id: FMA-03
+    question: Add medical member with non-numeric age
+    inputs:
+      message:
+        text: Thêm thành viên mới tên là 'An', tuổi 'hai mươi'.
+        type: text
+    expected_tools:
+      - name: add_medical_member
+        params:
+          name: An
+          age: hai mươi
+  
+  - id: FMA-04
+    question: Update multiple preferences
+    inputs:
+      message:
+        text: "Cập nhật sở thích của 'Bảo': thích ăn phở, thích nghe nhạc jazz, và thích đi du lịch."
+        type: text
+    expected_tools:
+      - name: update_preference
+        params:
+          name: Bảo
+          preference: ăn phở
+      - name: update_preference
+        params:
+          name: Bảo
+          preference: nghe nhạc jazz
+      - name: update_preference
+        params:
+          name: Bảo
+          preference: đi du lịch
+  
+  - id: FMA-05
+    question: Add medical member with basic info
+    inputs:
+      message:
+        text: Thêm thành viên y tế tên là 'Mai', 30 tuổi.
+        type: text
+    expected_tools:
+      - name: add_medical_member
+        params:
+          name: Mai
+          age: 30
+
+- agent: EventManagerAgent
+  tests:
+  - id: EMA-01
+    question: Add new event
+    inputs:
+      message:
+        text: Thêm sự kiện họp y tế vào ngày 30 tháng 8 năm 2025 lúc 19:00.
+        type: text
+    expected_tools:
+      - name: add_event
+        params:
+          title: họp y tế
+          date_description: ngày 30 tháng 8 năm 2025
+          time: 19:00
+  
+  - id: EMA-02
+    question: Get events for specific period
+    inputs:
+      message:
+        text: Lịch các sự kiện tháng 8 năm 2025 là gì?
+        type: text
+    expected_tools:
+      - name: get_events
+        params:
+          date_filter: custom_range
+          start_date: 2025-08-01
+          end_date: 2025-08-31
+  
+  - id: EMA-03
+    question: Update existing event
+    inputs:
+      message:
+        text: Cập nhật sự kiện họp y tế sang ngày 31 tháng 8 năm 2025.
+        type: text
+    expected_tools:
+      - name: find_and_update_event
+        params:
+          search_keywords: họp y tế
+          update_type: change_date
+          new_date_description: ngày 31 tháng 8 năm 2025
+  
+  - id: EMA-04
+    question: Add traditional events
+    inputs:
+      message:
+        text: Thêm các ngày lễ truyền thống của Việt Nam vào lịch năm 2025.
+        type: text
+    expected_tools:
+      - name: add_traditional_events
+        params:
+          years: [2025]
+          include_all_holidays: true
+  
+  - id: EMA-05
+    question: Delete specific event
+    inputs:
+      message:
+        text: Xóa sự kiện họp y tế ngày 31 tháng 8.
+        type: text
+    expected_tools:
+      - name: delete_event
+        params:
+          search_by_title: họp y tế
+          confirm_delete: true
+
+- agent: EntertainmentAgent
+  tests:
+  - id: EA-01
+    question: Get movie recommendations for family
+    inputs:
+      message:
+        text: Gợi ý một số bộ phim phù hợp cho cả y tế xem cuối tuần này.
+        type: text
+    expected_tools:
+      - name: get_entertainment_recommendations
+        params:
+          type: movie
+          audience: family
+          occasion: weekend
+  
+  - id: EA-02
+    question: Get music recommendations for relaxation
+    inputs:
+      message:
+        text: Gợi ý một số bài nhạc thư giãn cho buổi tối.
+        type: text
+    expected_tools:
+      - name: get_entertainment_recommendations
+        params:
+          type: music
+          mood: relaxing
+          time_of_day: evening
+  
+  - id: EA-03
+    question: Get outdoor activity suggestions
+    inputs:
+      message:
+        text: Thời tiết đẹp hôm nay, có hoạt động ngoài trời nào thú vị không?
+        type: text
+    expected_tools:
+      - name: get_entertainment_recommendations
+        params:
+          type: activity
+          location: outdoor
+          weather_condition: good
+  
+  - id: EA-04
+    question: Get game recommendations for children
+    inputs:
+      message:
+        text: Gợi ý một số trò chơi cho trẻ em 5-7 tuổi.
+        type: text
+    expected_tools:
+      - name: get_entertainment_recommendations
+        params:
+          type: game
+          audience: children
+          age_range: 5-7
+  
+  - id: EA-05
+    question: Get book recommendations by genre
+    inputs:
+      message:
+        text: Gợi ý một số sách khoa học viễn tưởng hay.
+        type: text
+    expected_tools:
+      - name: get_entertainment_recommendations
+        params:
+          type: book
+          genre: science fiction
+
+- agent: MedicalAgent
+  tests:
+  - id: MA-01
+    question: Get medical information for symptoms
+    inputs:
+      message:
+        text: Tôi bị đau đầu và sốt nhẹ, cho tôi biết thông tin y tế về triệu chứng này.
+        type: text
+    expected_tools:
+      - name: get_medical_information
+        params:
+          query: đau đầu sốt nhẹ
+          information_type: symptoms
+  
+  - id: MA-02
+    question: Get information about medication
+    inputs:
+      message:
+        text: Cho tôi thông tin về thuốc paracetamol.
+        type: text
+    expected_tools:
+      - name: get_medical_information
+        params:
+          query: paracetamol
+          information_type: medication
+  
+  - id: MA-03
+    question: Get nutritional information
+    inputs:
+      message:
+        text: Những thực phẩm nào giàu vitamin C?
+        type: text
+    expected_tools:
+      - name: get_medical_information
+        params:
+          query: vitamin C thực phẩm
+          information_type: nutrition
+  
+  - id: MA-04
+    question: Get first aid information
+    inputs:
+      message:
+        text: Cách sơ cứu khi bị bỏng nhẹ?
+        type: text
+    expected_tools:
+      - name: get_medical_information
+        params:
+          query: sơ cứu bỏng nhẹ
+          information_type: first_aid
+  
+  - id: MA-05
+    question: Get information about chronic condition
+    inputs:
+      message:
+        text: Thông tin y tế về bệnh tiểu đường type 2?
+        type: text
+    expected_tools:
+      - name: get_medical_information
+        params:
+          query: tiểu đường type 2
+          information_type: chronic_condition
+
+- agent: OrchestratorAgent
+  tests:
+  - id: ORC-01
+    question: Handle simple orchestration task
+    inputs:
+      message:
+        text: Tôi cần biết thời tiết và lên kế hoạch cho ngày hôm nay.
+        type: text
+    expected_tools: []
+  
+  - id: ORC-02
+    question: Handle multi-domain coordination
+    inputs:
+      message:
+        text: Dựa vào thời tiết hôm nay, gợi ý cho tôi món ăn và hoạt động phù hợp.
+        type: text
+    expected_tools: []
+  
+  - id: ORC-03
+    question: Route query to appropriate agent
+    inputs:
+      message:
+        text: Lên kế hoạch cho ngày mai của tôi.
+        type: text
+    expected_tools: []
+  
+  - id: ORC-04
+    question: Handle complex multi-intent query
+    inputs:
+      message:
+        text: Tôi muốn biết thời tiết cuối tuần, đặt lịch họp y tế, và cần gợi ý món ăn tối nay.
+        type: text
+    expected_tools: []
+  
+  - id: ORC-05
+    question: Handle ambiguous query routing
+    inputs:
+      message:
+        text: Tôi nên mặc gì hôm nay?
+        type: text
+    expected_tools: []
+
+- agent: MapsAgent
+  tests:
+  - id: MAP-01
+    question: Get directions between two locations
+    inputs:
+      message:
+        text: Chỉ đường từ Hồ Gươm đến Lăng Bác.
+        type: text
+    expected_tools:
+      - name: get_directions
+        params:
+          origin: Hồ Gươm
+          destination: Lăng Bác
+          mode: driving
+  
+  - id: MAP-02
+    question: Get directions with different transportation mode
+    inputs:
+      message:
+        text: Chỉ đường từ Hồ Gươm đến Chùa Một Cột bằng cách đi bộ.
+        type: text
+    expected_tools:
+      - name: get_directions
+        params:
+          origin: Hồ Gươm
+          destination: Chùa Một Cột
+          mode: walking
+
+  - id: MAP-03
+    question: Get driving directions with specific mode
+    inputs:
+      message:
+        text: Đường đi từ Cầu Giấy đến Tây Hồ bằng xe máy.
+        type: text
+    expected_tools:
+      - name: get_directions
+        params:
+          origin: Cầu Giấy
+          destination: Tây Hồ
+          mode: driving
+  
+  - id: MAP-04
+    question: Get public transport directions
+    inputs:
+      message:
+        text: Chỉ đường đi từ Hoàn Kiếm đến Mỹ Đình bằng phương tiện công cộng.
+        type: text
+    expected_tools:
+      - name: get_directions
+        params:
+          origin: Hoàn Kiếm
+          destination: Mỹ Đình
+          mode: transit
+  
+  - id: MAP-05
+    question: Get bicycle directions
+    inputs:
+      message:
+        text: Đường đi từ Đống Đa đến Long Biên bằng xe đạp.
+        type: text
+    expected_tools:
+      - name: get_directions
+        params:
+          origin: Đống Đa
+          destination: Long Biên
+          mode: bicycling
+
+- agent: EmotionalSupportAgent
+  tests:
+  - id: ESA-01
+    question: Provide emotional support for stress
+    inputs:
+      message:
+        text: Tôi đang cảm thấy rất căng thẳng với công việc.
+        type: text
+    expected_tools:
+      - name: provide_emotional_support
+        params:
+          emotional_context: căng thẳng với công việc
+          support_type: listening
+          emotional_state: stressed
+  
+  - id: ESA-02
+    question: Provide support for sadness
+    inputs:
+      message:
+        text: Tôi cảm thấy buồn vì vừa chia tay người yêu.
+        type: text
+    expected_tools:
+      - name: provide_emotional_support
+        params:
+          emotional_context: buồn vì chia tay người yêu
+          support_type: encouragement
+          emotional_state: sad
+
+  - id: ESA-03
+    question: Help with anxiety
+    inputs:
+      message:
+        text: Tôi cảm thấy lo lắng về tương lai của mình.
+        type: text
+    expected_tools:
+      - name: provide_emotional_support
+        params:
+          emotional_context: lo lắng về tương lai
+          support_type: advice
+          emotional_state: anxious
+
+  - id: ESA-04
+    question: Support during grief
+    inputs:
+      message:
+        text: Tôi vừa mất đi người thân và không biết làm sao để vượt qua.
+        type: text
+    expected_tools:
+      - name: provide_emotional_support
+        params:
+          emotional_context: mất người thân
+          support_type: general_support
+          emotional_state: sad
+
+  - id: ESA-05
+    question: Validate feelings of loneliness
+    inputs:
+      message:
+        text: Tôi cảm thấy rất cô đơn dù xung quanh có nhiều người.
+        type: text
+    expected_tools:
+      - name: provide_emotional_support
+        params:
+          emotional_context: cô đơn dù có nhiều người xung quanh
+          support_type: listening
+          emotional_state: lonely
+
+- agent: SearcherAgent
+  tests:
+  - id: SEA-01
+    question: General knowledge query
+    inputs:
+      message:
+        text: Ai là người đầu tiên đặt chân lên mặt trăng?
+        type: text
+    expected_tools:
+      - name: search_general_information
+        params:
+          query: người đầu tiên đặt chân lên mặt trăng
+          last_user_text: Ai là người đầu tiên đặt chân lên mặt trăng?
+  
+  - id: SEA-02
+    question: Current event search
+    inputs:
+      message:
+        text: Tin tức mới nhất về COVID-19 ở Việt Nam?
+        type: text
+    expected_tools:
+      - name: search_news
+        params:
+          query: COVID-19 Việt Nam
+          last_user_text: Tin tức mới nhất về COVID-19 ở Việt Nam?
+          date_specificity: today
+          focus_vietnamese: vietnam
+
+  - id: SEA-03
+    question: Feng shui information search
+    inputs:
+      message:
+        text: Ngày nào trong tháng này là ngày tốt để khai trương?
+        type: text
+    expected_tools:
+      - name: search_feng_shui
+        params:
+          query: ngày tốt khai trương tháng này
+          last_user_text: Ngày nào trong tháng này là ngày tốt để khai trương?
+          feng_shui_topic: good_bad_days
+
+  - id: SEA-04
+    question: Educational content search
+    inputs:
+      message:
+        text: Giải thích về hiện tượng ấm lên toàn cầu.
+        type: text
+    expected_tools:
+      - name: search_general_information
+        params:
+          query: hiện tượng ấm lên toàn cầu
+          last_user_text: Giải thích về hiện tượng ấm lên toàn cầu.
+
+  - id: SEA-05
+    question: Vietnamese specific news search
+    inputs:
+      message:
+        text: Tin tức thể thao Việt Nam trong tuần này.
+        type: text
+    expected_tools:
+      - name: search_news
+        params:
+          query: thể thao Việt Nam
+          last_user_text: Tin tức thể thao Việt Nam trong tuần này.
+          date_specificity: this_week
+          focus_vietnamese: vietnam
+
+- agent: GreetingAgent
+  tests:
+  - id: GRA-01
+    question: Handle basic greeting
+    inputs:
+      message:
+        text: Xin chào, bạn khỏe không?
+        type: text
+    expected_tools: []
+  
+  - id: GRA-02
+    question: Handle farewell
+    inputs:
+      message:
+        text: Tạm biệt, hẹn gặp lại.
+        type: text
+    expected_tools: []
+  
+  - id: GRA-03
+    question: Handle time-specific greeting
+    inputs:
+      message:
+        text: Chào buổi sáng!
+        type: text
+    expected_tools: []
+  
+  - id: GRA-04
+    question: Handle gratitude
+    inputs:
+      message:
+        text: Cảm ơn bạn rất nhiều.
+        type: text
+    expected_tools: []
+  
+  - id: GRA-05
+    question: Handle introduction request
+    inputs:
+      message:
+        text: Bạn là ai? Giới thiệu về bản thân đi.
+        type: text
+    expected_tools: []
+
+- agent: SystemControlAgent
+  tests:
+  - id: SCA-01
+    question: Navigate to home page
+    inputs:
+      message:
+        text: Quay về trang chủ.
+        type: text
+    expected_tools:
+      - name: page_home
+        params:
+          user_command: Quay về trang chủ.
+          page_name: trang chủ
+  
+  - id: SCA-02
+    question: Go to previous page
+    inputs:
+      message:
+        text: Quay lại trang trước đó.
+        type: text
+    expected_tools:
+      - name: page_previous
+        params:
+          user_command: Quay lại trang trước đó.
+          page_name: trang trước
+
+  - id: SCA-03
+    question: Navigate to specific page
+    inputs:
+      message:
+        text: Đi đến trang cài đặt.
+        type: text
+    expected_tools:
+      - name: page_home
+        params:
+          user_command: Đi đến trang cài đặt.
+          page_name: trang cài đặt
+
+  - id: SCA-04
+    question: Return to main menu
+    inputs:
+      message:
+        text: Về menu chính.
+        type: text
+    expected_tools:
+      - name: page_home
+        params:
+          user_command: Về menu chính.
+          page_name: menu chính
+
+  - id: SCA-05
+    question: Go back to dashboard
+    inputs:
+      message:
+        text: Quay lại dashboard.
+        type: text
+    expected_tools:
+      - name: page_previous
+        params:
+          user_command: Quay lại dashboard.
+          page_name: dashboard
+
+- agent: VideoCallAgent
+  tests:
+  - id: VCA-01
+    question: Initiate video call to medical member
+    inputs:
+      message:
+        text: Gọi video cho mẹ tôi.
+        type: text
+    expected_tools:
+      - name: call_to_user
+        params:
+          name_or_user_id: mẹ
+  
+  - id: VCA-02
+    question: Call specific medical member by name
+    inputs:
+      message:
+        text: Gọi video cho anh Minh.
+        type: text
+    expected_tools:
+      - name: call_to_user
+        params:
+          name_or_user_id: anh Minh
+
+  - id: VCA-03
+    question: Call father
+    inputs:
+      message:
+        text: Gọi điện video cho bố.
+        type: text
+    expected_tools:
+      - name: call_to_user
+        params:
+          name_or_user_id: bố
+
+  - id: VCA-04
+    question: Call grandmother
+    inputs:
+      message:
+        text: Gọi video cho bà ngoại.
+        type: text
+    expected_tools:
+      - name: call_to_user
+        params:
+          name_or_user_id: bà ngoại
+
+  - id: VCA-05
+    question: Call sibling
+    inputs:
+      message:
+        text: Gọi video cho em gái tôi.
+        type: text
+    expected_tools:
+      - name: call_to_user
+        params:
+          name_or_user_id: em gái
+
+- agent: TVControlAgent
+  tests:
+  - id: TVC-01
+    question: Open specific movie
+    inputs:
+      message:
+        text: Mở phim Titanic trên TV.
+        type: text
+    expected_tools:
+      - name: open_movie
+        params:
+          movie_title: Titanic
+          user_command: Mở phim Titanic trên TV.
+  
+  - id: TVC-02
+    question: Change TV channel
+    inputs:
+      message:
+        text: Chuyển sang kênh VTV3.
+        type: text
+    expected_tools:
+      - name: open_channel
+        params:
+          channel_name: VTV3
+          user_command: Chuyển sang kênh VTV3.
+  
+  - id: TVC-03
+    question: Adjust TV volume
+    inputs:
+      message:
+        text: Tăng âm lượng lên 50%.
+        type: text
+    expected_tools:
+      - name: cmd_raise_volume
+        params:
+          volume: 50
+          type: "2"
+          is_percentage: true
+          user_command: Tăng âm lượng lên 50%.
+  
+  - id: TVC-04
+    question: Control video playback
+    inputs:
+      message:
+        text: Tạm dừng video đang phát.
+        type: text
+    expected_tools:
+      - name: cmd_pause
+        params:
+          user_command: Tạm dừng video đang phát.
+  
+  - id: TVC-05
+    question: Get content recommendations
+    inputs:
+      message:
+        text: Gợi ý phim Hàn Quốc mới nhất.
+        type: text
+    expected_tools:
+      - name: content_recommend
+        params:
+          content: phim Hàn Quốc mới nhất
+          user_command: Gợi ý phim Hàn Quốc mới nhất.
+
