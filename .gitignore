@@ -141,8 +141,8 @@ CODE_MAP.md
 *.xml
 .pytest_cache/
 
-/reference/
-/docs/
-node_modules/
-dist/
-build/
+# HPO Database and Verification Scratch Script
+hpo_annotations.db
+verify_db.py
+
+/docs

@@ -1,0 +1,14 @@
+qdrant-client>=1.10.0
+sentence-transformers>=2.7.0
+transformers>=4.40.0
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+torch
+fastapi>=0.110.0
+uvicorn>=0.29.0
+gliner>=0.1.12
+pydantic>=2.0
+pydantic-settings>=2.0
+jinja2>=3.0
+pyngrok>=7.1.0
+

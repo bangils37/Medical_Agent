@@ -1,0 +1,26 @@
+# Ignore Python virtual environment and execution caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Ignore Git directory and config
+.git/
+.gitignore
+
+# Ignore local database dumps or raw zip/hp source files (except the main indexed db)
+data/hp.json
+data/hpo_annotations.zip
+data/phenotype.hpoa
+data/last_diagnostic_report.md
+
+# Ignore local documentation, postman collection and IDE files
+docs/
+artifacts/
+.vscode/
+.idea/
+hpo_retrieval_postman_collection.json

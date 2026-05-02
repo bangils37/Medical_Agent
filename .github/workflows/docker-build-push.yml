@@ -1,0 +1,44 @@
+name: 🚀 Docker Build and Push to Docker Hub
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch: # Cho phép kích hoạt thủ công từ giao diện GitHub
+
+jobs:
+  dockerize:
+    name: 🐳 Compile Docker Image & Push
+    runs-on: ubuntu-latest
+    
+    steps:
+      # Bước 1: Checkout mã nguồn của dự án
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      # Bước 2: Thiết lập Docker Buildx (hỗ trợ cache nâng cao và build đa kiến trúc)
+      - name: 🛠️ Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Bước 3: Đăng nhập vào Docker Hub sử dụng Secrets
+      # (Bạn cần cài đặt DOCKERHUB_USERNAME và DOCKERHUB_TOKEN trong phần Settings -> Secrets của Repo GitHub)
+      - name: 🔐 Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Bước 4: Thực hiện build ảnh Docker và push thẳng lên Docker Hub
+      # Tích hợp sẵn cache-from và cache-to để tái sử dụng các layers cũ (như layer tải mô hình AI), giúp tốc độ build cực nhanh!
+      - name: 🐳 Build and Push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME || 'bangils37' }}/hpo-clinical-retrieval:latest
+            ${{ secrets.DOCKERHUB_USERNAME || 'bangils37' }}/hpo-clinical-retrieval:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
