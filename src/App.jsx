@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { 
   MessageSquare, 
   Plus, 
@@ -15,15 +15,11 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
-  FileText,
-  Clock,
-  Zap,
   Info,
   Eye,
   EyeOff,
   Mail,
   Lock,
-  Languages,
   FolderOpen,
   LayoutGrid,
   Library,
@@ -31,8 +27,6 @@ import {
   TestTube2,
   ScanEye,
   History,
-  TrendingUp,
-  FlaskConical,
   BrainCircuit,
   Menu
 } from 'lucide-react'
@@ -244,6 +238,103 @@ const AuthModal = ({ isOpen, onClose, lang }) => {
   )
 }
 
+// --- ActionCard Component ---
+const ActionCard = ({ icon: Icon, title, desc, color, onClick }) => (
+  <motion.div 
+    whileHover={{ scale: 1.02 }}
+    whileTap={{ scale: 0.98 }}
+    onClick={onClick}
+    className="bg-white border border-slate-100 p-6 rounded-[2.5rem] shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer group flex flex-col items-center text-center h-full"
+  >
+    <div className={`w-14 h-14 rounded-3xl flex items-center justify-center mb-5 ${color} shadow-lg`}>
+      <Icon size={28} />
+    </div>
+    <h3 className="font-black text-slate-800 mb-2 text-lg leading-tight">{title}</h3>
+    <p className="text-xs text-slate-400 leading-relaxed font-medium px-2">{desc}</p>
+  </motion.div>
+)
+
+// --- Helper Functions ---
+const handleChatStream = async (query, history, sessionId, lang, setIsStreaming, setMessages) => {
+  setIsStreaming(true)
+  try {
+    const response = await fetch("http://localhost:8000/api/v1/chat/text", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        session_id: sessionId,
+        app_user_id: 1,
+        messages: history.map(m => ({ role: m.role, content: m.content })),
+        stream: true
+      })
+    });
+
+    if (!response.ok) throw new Error("Network response was not ok")
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let accumulatedResponse = "";
+    let leftover = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      const chunkText = decoder.decode(value, { stream: true });
+      const lines = (leftover + chunkText).split("\n");
+      leftover = lines.pop() || "";
+
+      for (const line of lines) {
+        const trimmedLine = line.trim();
+        if (!trimmedLine || !trimmedLine.startsWith("data: ")) continue;
+        
+        const dataStr = trimmedLine.replace("data: ", "").trim();
+        if (dataStr === "[DONE]") continue;
+
+        try {
+          const data = JSON.parse(dataStr);
+          if (data.chunk) {
+            accumulatedResponse += data.chunk;
+            setMessages(prev => {
+              const newMsgs = [...prev];
+              const lastIndex = newMsgs.length - 1;
+              if (lastIndex >= 0 && newMsgs[lastIndex].role === 'assistant') {
+                newMsgs[lastIndex] = { 
+                  ...newMsgs[lastIndex], 
+                  content: accumulatedResponse,
+                  metadata: { ...newMsgs[lastIndex].metadata, status: "Verified" }
+                };
+              }
+              return newMsgs;
+            });
+          }
+          if (data.complete) {
+             setIsStreaming(false);
+          }
+        } catch (e) {
+          console.warn("Partial JSON or parse error:", e);
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Streaming error:", error);
+    setMessages(prev => {
+      const newMsgs = [...prev];
+      const lastIndex = newMsgs.length - 1;
+      if (lastIndex >= 0 && newMsgs[lastIndex].role === 'assistant') {
+        newMsgs[lastIndex] = { 
+          ...newMsgs[lastIndex], 
+          content: lang === 'vi' ? "Lỗi kết nối server. Vui lòng kiểm tra lại backend." : "Connection error. Please check backend server.",
+          metadata: { ...newMsgs[lastIndex].metadata, status: "Error" }
+        };
+      }
+      return newMsgs;
+    });
+  } finally {
+    setIsStreaming(false)
+  }
+}
+
 function App() {
   const [lang, setLang] = useState('vi')
   const [isSidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 1024)
@@ -283,86 +374,6 @@ function App() {
     }
   }, [messages, shouldAutoScroll, isStreaming])
 
-  const handleChatStream = async (query, history) => {
-    setIsStreaming(true)
-    try {
-      const response = await fetch("http://localhost:8000/api/v1/chat/text", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          session_id: sessionId,
-          app_user_id: 1,
-          messages: history.map(m => ({ role: m.role, content: m.content })),
-          stream: true
-        })
-      });
-
-      if (!response.ok) throw new Error("Network response was not ok")
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let accumulatedResponse = "";
-      let leftover = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        const chunkText = decoder.decode(value, { stream: true });
-        const lines = (leftover + chunkText).split("\n");
-        leftover = lines.pop() || "";
-
-        for (const line of lines) {
-          const trimmedLine = line.trim();
-          if (!trimmedLine || !trimmedLine.startsWith("data: ")) continue;
-          
-          const dataStr = trimmedLine.replace("data: ", "").trim();
-          if (dataStr === "[DONE]") continue;
-
-          try {
-            const data = JSON.parse(dataStr);
-            if (data.chunk) {
-              accumulatedResponse += data.chunk;
-              setMessages(prev => {
-                const newMsgs = [...prev];
-                const lastIndex = newMsgs.length - 1;
-                if (lastIndex >= 0 && newMsgs[lastIndex].role === 'assistant') {
-                  newMsgs[lastIndex] = { 
-                    ...newMsgs[lastIndex], 
-                    content: accumulatedResponse,
-                    metadata: { ...newMsgs[lastIndex].metadata, status: "Verified" }
-                  };
-                }
-                return newMsgs;
-              });
-            }
-            if (data.complete) {
-               setIsStreaming(false);
-            }
-          } catch (e) {
-            console.warn("Partial JSON or parse error:", e);
-          }
-        }
-      }
-    } catch (error) {
-      console.error("Streaming error:", error);
-      setMessages(prev => {
-        const newMsgs = [...prev];
-        const lastIndex = newMsgs.length - 1;
-        if (lastIndex >= 0 && newMsgs[lastIndex].role === 'assistant') {
-          newMsgs[lastIndex] = { 
-            ...newMsgs[lastIndex], 
-            content: lang === 'vi' ? "Lỗi kết nối server. Vui lòng kiểm tra lại backend." : "Connection error. Please check backend server.",
-            metadata: { ...newMsgs[lastIndex].metadata, status: "Error" }
-          };
-        }
-        return newMsgs;
-      });
-    } finally {
-      setIsStreaming(false)
-    }
-  }
-
   const onSend = (text = inputValue) => {
     const content = typeof text === 'string' ? text : inputValue
     if (!content.trim() || isStreaming) return
@@ -388,7 +399,7 @@ function App() {
       metadata: { status: "Thinking", engine: "MeAg-v1" }
     }])
 
-    handleChatStream(content, currentMessages)
+    handleChatStream(content, currentMessages, sessionId, lang, setIsStreaming, setMessages)
   }
 
   const startNewChat = () => {
@@ -397,21 +408,6 @@ function App() {
     setInputValue('')
     if (isMobile) setSidebarOpen(false)
   }
-
-  const ActionCard = ({ icon: Icon, title, desc, color }) => (
-    <motion.div 
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
-      onClick={() => onSend(title)}
-      className="bg-white border border-slate-100 p-6 rounded-[2.5rem] shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer group flex flex-col items-center text-center h-full"
-    >
-      <div className={`w-14 h-14 rounded-3xl flex items-center justify-center mb-5 ${color} shadow-lg`}>
-        <Icon size={28} />
-      </div>
-      <h3 className="font-black text-slate-800 mb-2 text-lg leading-tight">{title}</h3>
-      <p className="text-xs text-slate-400 leading-relaxed font-medium px-2">{desc}</p>
-    </motion.div>
-  )
 
   return (
     <div className="flex w-full h-[100dvh] bg-slate-50 overflow-hidden font-tech circuit-bg relative">
@@ -580,10 +576,10 @@ function App() {
 
               {/* Action Cards Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 w-full px-2">
-                <ActionCard icon={TestTube2} title={t.dashboard.cards.lab.title} desc={t.dashboard.cards.lab.desc} color="bg-emerald-50 text-emerald-600" />
-                <ActionCard icon={Stethoscope} title={t.dashboard.cards.symptom.title} desc={t.dashboard.cards.symptom.desc} color="bg-blue-50 text-blue-600" />
-                <ActionCard icon={ScanEye} title={t.dashboard.cards.imaging.title} desc={t.dashboard.cards.imaging.desc} color="bg-purple-50 text-purple-600" />
-                <ActionCard icon={Library} title={t.dashboard.cards.library.title} desc={t.dashboard.cards.library.desc} color="bg-orange-50 text-orange-600" />
+                <ActionCard icon={TestTube2} title={t.dashboard.cards.lab.title} desc={t.dashboard.cards.lab.desc} color="bg-emerald-50 text-emerald-600" onClick={() => onSend(t.dashboard.cards.lab.title)} />
+                <ActionCard icon={Stethoscope} title={t.dashboard.cards.symptom.title} desc={t.dashboard.cards.symptom.desc} color="bg-blue-50 text-blue-600" onClick={() => onSend(t.dashboard.cards.symptom.title)} />
+                <ActionCard icon={ScanEye} title={t.dashboard.cards.imaging.title} desc={t.dashboard.cards.imaging.desc} color="bg-purple-50 text-purple-600" onClick={() => onSend(t.dashboard.cards.imaging.title)} />
+                <ActionCard icon={Library} title={t.dashboard.cards.library.title} desc={t.dashboard.cards.library.desc} color="bg-orange-50 text-orange-600" onClick={() => onSend(t.dashboard.cards.library.title)} />
               </div>
             </motion.div>
           ) : (

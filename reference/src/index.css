@@ -1,0 +1,139 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@100;300;400;500;700;900&display=swap');
+@import "tailwindcss";
+@import "@tailwindcss/typography";
+
+@theme {
+  --color-industrial-blue: #002D62;
+  --color-electric-blue: #00BFFF;
+  --color-silver: #C0C0C0;
+  --color-light-grey: #E0E0E0;
+  --color-medical-teal: #14B8A6;
+  --font-tech: "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+:root {
+  --industrial-blue: #002D62;
+  --electric-blue: #00BFFF;
+  --silver: #C0C0C0;
+  --medical-teal: #14B8A6;
+  --grid-color: rgba(0, 51, 102, 0.05);
+}
+
+@utility shadow-tech {
+  box-shadow: 0 10px 40px -10px rgba(0, 45, 98, 0.15);
+}
+
+@utility glass-card {
+  @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-tech rounded-3xl;
+}
+
+@utility sidebar-item {
+  @apply flex items-center gap-3 px-4 py-2.5 rounded-xl cursor-pointer transition-all hover:bg-white/5 text-slate-400 hover:text-white font-medium;
+}
+
+@utility sidebar-active {
+  @apply bg-industrial-blue/40 text-electric-blue border border-electric-blue/20;
+}
+
+@utility dark-sidebar {
+  @apply bg-[#0F172A] text-slate-300 border-r border-slate-800;
+}
+
+@utility dashboard-grid {
+  @apply grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto;
+}
+
+@utility medical-gradient-text {
+  @apply bg-gradient-to-r from-industrial-blue to-electric-blue bg-clip-text text-transparent;
+}
+
+@utility industrial-input {
+  @apply w-full bg-white/50 border border-slate-200 rounded-2xl px-4 py-3 outline-none transition-all focus:ring-2 focus:ring-industrial-blue/20 focus:border-industrial-blue;
+}
+
+@utility btn-primary {
+  @apply bg-industrial-blue text-white px-6 py-3 rounded-2xl font-bold shadow-lg shadow-industrial-blue/20 transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2;
+}
+
+@utility circuit-bg {
+  background-image: radial-gradient(circle at 1px 1px, rgba(0, 51, 102, 0.05) 1px, transparent 0);
+  background-size: 15px 15px;
+}
+
+@utility scanline {
+  @apply w-full h-[100px] absolute left-0 pointer-events-none;
+  background: linear-gradient(0deg, rgba(0, 191, 255, 0.03) 0%, rgba(0, 191, 255, 0) 100%);
+  top: -100px;
+  animation: scan 8s linear infinite;
+}
+
+@layer base {
+  html, body, #root {
+    @apply h-full w-full m-0 p-0 overflow-hidden;
+  }
+  
+  body {
+    @apply bg-slate-50 text-slate-900 font-tech;
+    background-image: 
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+}
+
+@keyframes scan {
+  from { top: -100px; }
+  to { top: 100%; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 0.5; }
+  50% { transform: scale(1.05); opacity: 0.3; }
+  100% { transform: scale(0.95); opacity: 0.5; }
+}
+
+.medical-ring {
+  animation: pulse-ring 3s ease-in-out infinite;
+}
+
+@keyframes dot-flashing {
+  0% { opacity: 0.2; }
+  20% { opacity: 1; }
+  100% { opacity: 0.2; }
+}
+
+.typing-dot {
+  animation: dot-flashing 1.4s infinite linear;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Prose custom styles for chat bubbles */
+.prose {
+  --tw-prose-body: inherit;
+  --tw-prose-headings: var(--industrial-blue);
+  --tw-prose-links: var(--electric-blue);
+  --tw-prose-bold: inherit;
+  --tw-prose-counters: var(--industrial-blue);
+  --tw-prose-bullets: var(--industrial-blue);
+  --tw-prose-hr: var(--silver);
+  --tw-prose-quotes: var(--industrial-blue);
+  --tw-prose-quote-borders: var(--electric-blue);
+  --tw-prose-captions: var(--silver);
+  --tw-prose-code: var(--industrial-blue);
+  --tw-prose-pre-code: var(--light-grey);
+  --tw-prose-pre-bg: var(--industrial-blue);
+  --tw-prose-th-borders: var(--silver);
+  --tw-prose-td-borders: var(--light-grey);
+}
+
+.prose p { margin-top: 0.5em; margin-bottom: 0.5em; }
+.prose ul, .prose ol { margin-top: 0.5em; margin-bottom: 0.5em; }
+.prose li { margin-top: 0.25em; margin-bottom: 0.25em; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0, 45, 98, 0.1); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 45, 98, 0.2); }
